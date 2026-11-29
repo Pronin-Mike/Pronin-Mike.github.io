@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronLeft, ChevronRight, MoreHorizontal, X } from 'lucide-react';
 import ConfirmDialog from './ConfirmDialog';
-import { Button, Card, IconButton, cn } from './ui';
+import { Button, Card, IconButton, Input, cn } from './ui';
+import Modal from './Modal';
+import { defaultUsage, evaluateUsage, type CookUsageInput } from '../lib/cookingUsage';
 import { checkDish, fridgeKey, normalizeName } from '../lib/availability';
 import { ingredientCost, dishCost, formatCost } from '../lib/pricing';
 import { formatAmount } from '../lib/format';
@@ -17,16 +19,27 @@ interface CookingModeProps {
   initialSession: CookingSession;
   onClose: () => void;
   onCancelled: () => void;
-  onCook: (dishId: string, operationId: string) => Promise<CookResult>;
+  onCook: (dishId: string, operationId: string, usage?: CookUsageInput[]) => Promise<CookResult>;
   onCompleted: () => void;
+  onRefresh?: () => Promise<void>;
 }
 
-export default function CookingMode({ dish, fridgeIndex, initialSession, onClose, onCancelled, onCook, onCompleted }: CookingModeProps) {
+export default function CookingMode({ dish, fridgeIndex, initialSession, onClose, onCancelled, onCook, onCompleted, onRefresh }: CookingModeProps) {
   const [session, setSession] = useState(initialSession);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [cookError, setCookError] = useState<string | null>(null);
   const [result, setResult] = useState<CookResult | null>(null);
+  const inFlight = useRef(false);
+  const [emptyConfirm, setEmptyConfirm] = useState(false);
+  const usage = session.usage?.length === dish.ingredients.length ? session.usage : defaultUsage(dish);
+  const actual = evaluateUsage(dish, usage, fridgeIndex);
+  const actualCost = actual.count ? dishCost(actual.actualDish, fridgeIndex) : { knownCost: 0, status: 'exact' as const };
+  const editUsage = (index: number, patch: Partial<(typeof usage)[number]>) => {
+    if (session.operationId || busy) return;
+    update({ usage: usage.map((item, i) => i === index ? { ...item, ...patch } : item) });
+    setCookError(null);
+  };
   const cost = useMemo(() => dishCost(dish, fridgeIndex), [dish, fridgeIndex]);
   const availability = useMemo(() => checkDish(dish, fridgeIndex), [dish, fridgeIndex]);
 
@@ -38,7 +51,9 @@ export default function CookingMode({ dish, fridgeIndex, initialSession, onClose
 
   useEffect(() => {
     setSession((current) => saveCookingSession(current));
-  }, [session.phase, session.currentStep, session.preparedIngredients]);
+  }, [session.phase, session.currentStep, session.preparedIngredients, session.usage]);
+
+  useEffect(() => { if (session.phase === 'confirm') void onRefresh?.(); }, [session.phase, onRefresh]);
 
   const update = (next: Partial<CookingSession>) => setSession((current) => ({ ...current, ...next }));
   const minimize = () => {
@@ -54,27 +69,31 @@ export default function CookingMode({ dish, fridgeIndex, initialSession, onClose
     const expired = missing?.reason === 'expired' || (product ? getExpiryStatus(product.expiresAt) === 'expired' : false);
     return { ingredient, index, product, expired, enough: !missing, missing, cost: ingredientCost(ingredient, fridgeIndex) };
   });
-  const canWriteOff = availability.available;
+  const canWriteOff = actual.valid;
 
   const finish = async () => {
-    if (!canWriteOff || busy) return;
+    if ((!canWriteOff && !session.operationId) || inFlight.current) return;
+    inFlight.current = true;
     const operationId = session.operationId ?? crypto.randomUUID();
-    const withOperation = saveCookingSession({ ...session, operationId });
+    const submittedUsage = session.submittedUsage ?? actual.payload;
+    const withOperation = saveCookingSession({ ...session, operationId, submittedUsage });
     setSession(withOperation);
     setBusy(true);
     setCookError(null);
     try {
-      const nextResult = await onCook(dish.id, operationId);
+      const nextResult = await onCook(dish.id, operationId, submittedUsage);
       if (!nextResult.success) {
-        setCookError(nextResult.missing.length ? `Не хватает: ${nextResult.missing.map((item) => item.name).join(', ')}` : 'Сервер отклонил списание.');
+        setCookError(nextResult.message ?? (nextResult.missing.length ? `Не хватает: ${nextResult.missing.map((item) => item.name).join(', ')}` : 'Сервер отклонил списание.'));
+        setSession(saveCookingSession({ ...withOperation, operationId: null, submittedUsage: undefined }));
         return;
       }
       clearCookingSession();
       setResult(nextResult);
     } catch (caught) {
-      setCookError(caught instanceof Error ? caught.message : 'Не удалось подтвердить списание. Повтор использует тот же идентификатор операции.');
+      setCookError('Не удалось получить подтверждение сервера. Повторите запрос: он безопасен и не спишет продукты дважды. До получения ответа расход изменить нельзя.');
     } finally {
       setBusy(false);
+      inFlight.current = false;
     }
   };
 
@@ -88,7 +107,7 @@ export default function CookingMode({ dish, fridgeIndex, initialSession, onClose
           </div>
           <div className="flex shrink-0 gap-2">
             <IconButton label="Свернуть и сохранить" onClick={minimize}><MoreHorizontal className="size-5" /></IconButton>
-            <IconButton label={result?.success ? 'Закрыть' : 'Отменить готовку'} onClick={() => result?.success ? onCompleted() : setCancelOpen(true)}><X className="size-5" /></IconButton>
+            <IconButton disabled={busy || !!session.operationId && !result?.success} label={result?.success ? 'Закрыть' : 'Отменить готовку'} onClick={() => result?.success ? onCompleted() : setCancelOpen(true)}><X className="size-5" /></IconButton>
           </div>
         </header>
 
@@ -98,7 +117,7 @@ export default function CookingMode({ dish, fridgeIndex, initialSession, onClose
 
         {result?.success ? (
           <main className="mx-auto grid w-full max-w-[660px] flex-1 place-items-center text-center">
-            <Card className="w-full p-8"><span className="mx-auto grid size-14 place-items-center rounded-full bg-green-50 text-green-700"><Check className="size-7" /></span><h2 className="mt-4 font-display text-3xl font-extrabold">Готовка завершена</h2><p className="mt-2 text-ink-soft">Ингредиенты списаны одной серверной операцией.</p><p className="mt-3 font-bold">Стоимость: {result.costComplete ? `${(result.cost ?? 0).toFixed(2)} ₽` : `≈ ${(result.cost ?? 0).toFixed(2)} ₽, данные неполные`}</p><Button className="mt-6" size="lg" onClick={onCompleted}>Вернуться к рецепту</Button></Card>
+            <Card className="w-full p-8"><span className="mx-auto grid size-14 place-items-center rounded-full bg-green-50 text-green-700"><Check className="size-7" /></span><h2 className="mt-4 font-display text-3xl font-extrabold">Готовка завершена</h2><p className="mt-2 text-ink-soft">Ингредиенты списаны одной серверной операцией.</p><p className="mt-3 font-bold">Стоимость: {result.costComplete ? `${(result.cost ?? 0).toFixed(2)} ₽` : (result.cost ?? 0) > 0 ? `≈ ${(result.cost ?? 0).toFixed(2)} ₽, данные неполные` : 'Н/Д'}</p><Button className="mt-6" size="lg" onClick={onCompleted}>Вернуться к рецепту</Button></Card>
           </main>
         ) : session.phase === 'prep' ? (
           <main className="mx-auto w-full max-w-[660px]">
@@ -133,17 +152,23 @@ export default function CookingMode({ dish, fridgeIndex, initialSession, onClose
           </main>
         ) : null}
 
-        {!result?.success && session.phase === 'confirm' ? (
-          <main className="mx-auto w-full max-w-[660px]">
-            <h2 className="font-display text-2xl font-extrabold sm:text-3xl">Подтвердите приготовление</h2>
-            <p className="mt-2 text-sm text-ink-soft">До подтверждения продукты не списываются.</p>
-            <Card className="mt-5 divide-y divide-cream-300 p-0">{ingredientRows.map(({ ingredient, cost: rowCost }) => <div key={`${ingredient.name}-${ingredient.unit}`} className="flex items-center justify-between gap-3 px-4 py-3"><span><strong className="block">{ingredient.name}</strong><small className="text-ink-muted">{formatCost(rowCost)}</small></span><strong>{ingredient.amount} {ingredient.unit}</strong></div>)}</Card>
-            <div className="mt-4 rounded-xl bg-terra-50 p-4 text-sm text-terra-800"><strong>Примерная стоимость: {formatCost(cost)}</strong>{cost.status !== 'exact' ? <p className="mt-1">Стоимость известна не для всех ингредиентов; неизвестная часть не считается нулём.</p> : null}</div>
-            {!canWriteOff ? <div role="alert" className="mt-4 rounded-xl bg-honey-50 p-4 text-sm text-honey-800"><strong className="block text-base">Не получится списать все ингредиенты</strong><p className="mt-1">Исправьте остатки в холодильнике или вернитесь к рецепту:</p><ul className="mt-2 list-disc space-y-1 pl-5">{availability.missing.map((item) => <li key={`${item.name}-${item.unit}`}>{item.name}: {missingReason(item)}</li>)}</ul></div> : null}
-            {cookError ? <div role="alert" className="mt-4 rounded-xl bg-berry-50 p-4 text-sm text-berry-700">{cookError}</div> : null}
-            <div className="mt-5 flex gap-2"><Button variant="ghost" size="lg" className="flex-1" disabled={busy} onClick={() => update({ phase: dish.steps.length ? 'steps' : 'prep' })}><ChevronLeft className="size-5" />К шагам</Button><Button size="lg" className="flex-1" disabled={!canWriteOff || busy} onClick={() => void finish()}><Check className="size-5" />{busy ? 'Списываем…' : cookError ? 'Повторить списание' : 'Приготовлено — списать'}</Button></div>
-          </main>
-        ) : null}
+        <Modal layer="cooking" open={!result?.success && session.phase === 'confirm' && !emptyConfirm} title="Завершение приготовления" onClose={() => { if (!busy) update({ phase: dish.steps.length ? 'steps' : 'prep' }); }} footer={<div className="grid w-full min-w-0 gap-3">
+          <p className="text-sm">Использовано ингредиентов: {actual.count} из {dish.ingredients.length}</p>
+          <p className="text-sm">По рецепту: {formatCost(cost)} · Фактически: {actual.valid ? formatCost(actualCost) : 'Н/Д'}</p>
+          <Button variant="ghost" disabled={busy || !!session.operationId} onClick={() => update({ usage: defaultUsage(dish) })}>Восстановить количество по рецепту</Button>
+          <div className="flex gap-2"><Button variant="ghost" disabled={busy} onClick={() => update({ phase: dish.steps.length ? 'steps' : 'prep' })}>К шагам</Button><Button className="min-w-0 flex-1" disabled={busy || (!canWriteOff && !session.operationId)} onClick={() => actual.count || session.operationId ? void finish() : setEmptyConfirm(true)}>{busy ? 'Списываем…' : 'Завершить приготовление'}</Button></div>
+        </div>}>
+          <p className="text-sm text-ink-soft">Укажите, сколько ингредиентов вы использовали при приготовлении блюда</p>
+          <div className="mt-4 grid gap-3">{ingredientRows.map(({ ingredient, index, product }) => <div key={index} className={cn('min-w-0 rounded-xl border border-cream-300 p-3', !usage[index].used && 'bg-cream-200 text-ink-muted')}>
+            <label className="flex items-start gap-3 font-bold"><input type="checkbox" className="mt-1 size-5 shrink-0 accent-terra-500" disabled={busy || !!session.operationId} checked={usage[index].used} onChange={event => editUsage(index, { used: event.target.checked })} /><span className="min-w-0 break-words">{ingredient.name}</span></label>
+            <p className="my-2 text-xs text-ink-muted">По рецепту: {formatAmount(ingredient.amount)} {ingredient.unit} · Доступно: {formatAmount(product?.amount ?? 0)} {ingredient.unit}</p>
+            <label className="flex items-center gap-2 text-sm"><span className="sr-only">Фактически: {ingredient.name}</span><Input aria-label={"Фактически: "+ingredient.name} inputMode="decimal" className="min-w-0 flex-1" disabled={!usage[index].used || busy || !!session.operationId} value={usage[index].used ? usage[index].amount : '0'} aria-invalid={!!actual.errors[index]} aria-describedby={actual.errors[index] ? 'usage-error-'+index : undefined} onChange={event => editUsage(index, { amount: event.target.value })} /><span>{ingredient.unit}</span></label>
+            {actual.errors[index] ? <p id={'usage-error-'+index} role="alert" className="mt-2 text-sm text-berry-700">{actual.errors[index]}</p> : null}
+          </div>)}</div>
+          {actualCost.status !== 'exact' ? <p className="mt-3 text-sm text-ink-muted">Стоимость известна не для всех ингредиентов; неизвестная часть не считается нулём.</p> : null}
+          {cookError ? <p role="alert" className="mt-3 text-sm text-berry-700">{cookError}</p> : null}
+        </Modal>
+        <ConfirmDialog layer="cooking" open={emptyConfirm} title="Завершить без списания?" description="Все ингредиенты исключены. Приготовление будет сохранено без изменения запасов." actions={[{ label: 'Завершить без списания', value: 'finish' }, { label: 'Назад', value: 'back', variant: 'ghost' }]} onResolve={value => { setEmptyConfirm(false); if (value === 'finish') void finish(); }} />
       </div>
 
       <ConfirmDialog layer="cooking" open={cancelOpen} title="Отменить готовку?" description="Сохранённый прогресс будет удалён. Остатки холодильника не изменятся." actions={[{ label: 'Отменить готовку', value: 'cancel-cooking', variant: 'danger' }, { label: 'Продолжить', value: 'keep', variant: 'ghost' }]} onResolve={(value) => value === 'cancel-cooking' ? cancel() : setCancelOpen(false)} />

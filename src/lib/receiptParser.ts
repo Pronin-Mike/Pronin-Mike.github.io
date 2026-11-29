@@ -12,6 +12,7 @@ export interface ParsedReceiptItem {
   packageUnit: Unit | null;
   unitPrice: number | null;
   totalPrice: number | null;
+  discountAmount?: number | null;
   confidence: 'high' | 'medium' | 'low';
 }
 
@@ -41,14 +42,14 @@ const STORE_RULES: Array<{ store: ReceiptStore; patterns: RegExp[] }> = [
 ];
 
 // Tesseract часто смешивает кириллицу и латиницу: «130г» → «130r», «1кг» → «1Kr».
-const OCR_UNIT_PATTERN = '(?:кг|kг|кr|kr|kg|мл|mл|ml|mji|шт|шt|г|r|g|л|l)';
+const OCR_UNIT_PATTERN = '(?:грамм|гр|кг|kг|кr|kr|kg|мл|mл|ml|mji|шт|шt|г|r|g|л|l)';
 
 function normalizeOcrUnit(token: string): 'кг' | 'г' | 'л' | 'мл' | 'шт' | null {
   const unit = token.toLocaleLowerCase('ru').replace(/\s/g, '');
   if (['кг', 'kг', 'кr', 'kr', 'kg'].includes(unit)) return 'кг';
   if (['мл', 'mл', 'ml', 'mji'].includes(unit)) return 'мл';
   if (['шт', 'шt'].includes(unit)) return 'шт';
-  if (['г', 'r', 'g'].includes(unit)) return 'г';
+  if (['грамм', 'гр', 'г', 'r', 'g'].includes(unit)) return 'г';
   if (['л', 'l'].includes(unit)) return 'л';
   return null;
 }
@@ -89,7 +90,9 @@ export function extractPackage(name: string): { amount: number | null; unit: Uni
   const matches = [...name.matchAll(new RegExp(`(\\d+(?:[.,]\\d+)?)\\s*(${OCR_UNIT_PATTERN})(?=\\s|[.,;:*)/\\-]|$)`, 'gi'))];
   const match = matches.at(-1);
   if (!match) return { amount: null, unit: null };
-  const value = number(match[1]);
+  const multiplier = name.slice(0, match.index).match(/(\d+)\s*[×xх*]\s*$/i);
+  const parsedValue = number(match[1]);
+  const value = parsedValue === null ? null : parsedValue * (multiplier ? Number(multiplier[1]) : 1);
   const token = normalizeOcrUnit(match[2]);
   if (value === null || token === null) return { amount: null, unit: null };
   if (token === 'кг') return { amount: value * 1000, unit: 'г' };
@@ -115,7 +118,7 @@ export function cleanReceiptProductName(value: string): string {
 }
 
 function parseFiscal(text: string, label: string): string | null {
-  const match = text.match(new RegExp(`(?:^|\\s)${label}\\s*[:№#-]?\\s*(\\d{4,})`, 'im'));
+  const match = text.match(new RegExp(`(?:^|\\s)${label}\\s*[:№#-]?\\s*(\\d{1,16})`, 'im'));
   return match?.[1] ?? null;
 }
 
@@ -124,7 +127,8 @@ function parseDate(text: string): string | null {
   if (!match) return null;
   const year = match[3].length === 2 ? `20${match[3]}` : match[3];
   const stamp = `${year}-${match[2]}-${match[1]}T${(match[4] ?? '00').padStart(2, '0')}:${match[5] ?? '00'}:00`;
-  return Number.isNaN(Date.parse(stamp)) ? null : stamp;
+  const date = new Date(stamp);
+  return Number.isNaN(date.getTime()) || date.getFullYear() !== Number(year) || date.getMonth() + 1 !== Number(match[2]) || date.getDate() !== Number(match[1]) ? null : stamp;
 }
 
 function totalFromText(text: string): number | null {
@@ -147,7 +151,7 @@ interface PriceParts {
 }
 
 function parsePricedLine(line: string): PriceParts | null {
-  const prices = [...line.matchAll(/\d+[.,]\d{2}(?!\d)/g)];
+  const prices = [...line.matchAll(/\d+[.,]\d{2}(?!\d)/g)].filter(match => !new RegExp(`^\\s*(?:${OCR_UNIT_PATTERN}|%)(?=\\s|[.,;:*)/\\-]|$)`, 'i').test(line.slice((match.index ?? 0) + match[0].length)));
   if (!prices.length) return null;
   const totalMatch = prices.at(-1);
   if (!totalMatch || totalMatch.index === undefined) return null;
@@ -158,14 +162,15 @@ function parsePricedLine(line: string): PriceParts | null {
   let receiptUnit: string | null = null;
   let unitPrice: number | null = null;
 
-  const corruptedStarQuantity = line.match(/["'“]\s*5?(0[.,]\d{3})(?=\D|$)/);
-  const starredQuantity = line.match(/[*xх×]\s*(\d+(?:[.,]\d+)?)(?=\D|$)/i);
-  const weightQuantity = line.match(/(?:^|\s)(0?[.,]\d{3})(?=\D|$)/);
+  const quantityColumns = line.slice(prices[0].index);
+  const corruptedStarQuantity = quantityColumns.match(/["'“]\s*5?(0[.,]\d{3})(?=\D|$)/);
+  const starredQuantity = quantityColumns.match(/[*xх×]\s*(\d+(?:[.,]\d+)?)(?=\D|$)/i);
+  const weightQuantity = quantityColumns.match(/(?:^|\s)(0?[.,]\d{3})(?=\D|$)/);
   const detectedQuantity = corruptedStarQuantity?.[1] ?? starredQuantity?.[1] ?? weightQuantity?.[1];
   if (detectedQuantity) quantity = number(detectedQuantity);
 
-  const calculation = prefix.match(/(?:^|\s)(\d+(?:[.,]\d+)?)\s*(кг|г|л|мл|шт|x|х|\*)?\s*[xх*]\s*(\d+[.,]\d{2})\s*$/i)
-    ?? prefix.match(/(?:^|\s)(\d+(?:[.,]\d+)?)\s*(кг|г|л|мл|шт)\s+(\d+[.,]\d{2})\s*$/i);
+  const calculation = prefix.match(/(?:^|\s)(\d+(?:[.,]\d+)?)\s*(кг|г|л|мл|шт|упаковка|уп|x|х|\*)?\s*[xх×*]\s*(\d+[.,]\d{2})\s*$/i)
+    ?? prefix.match(/(?:^|\s)(\d+(?:[.,]\d+)?)\s*(кг|г|л|мл|шт|упаковка|уп)\s+(\d+[.,]\d{2})\s*$/i);
   if (calculation && calculation.index !== undefined) {
     quantity = number(calculation[1]);
     receiptUnit = calculation[2]?.toLocaleLowerCase('ru') ?? 'шт';
@@ -186,19 +191,28 @@ export function parseReceipt(text: string): ParsedReceipt {
   const items: ParsedReceiptItem[] = [];
   let pending: { text: string; lineNumber: number } | null = null;
   let reachedSummary = false;
+  const preserveUnpriced = () => {
+    if (pending && /\d/.test(pending.text) && /[а-яa-z]{3}/i.test(pending.text)) {
+      const pack=extractPackage(pending.text);
+      items.push({ lineNumber:pending.lineNumber,rawName:pending.text,rawText:pending.text,quantity:null,receiptUnit:null,
+        packageAmount:pack.amount,packageUnit:pack.unit,unitPrice:null,totalPrice:null,confidence:'low' });
+    }
+    pending=null;
+  };
 
   lines.forEach((line, index) => {
-    if (/^(скидка\s*:|ckhaka\s*:|округ\s*ление\s*:|подытог\s*:|наличными\s*:|электронными\s*:|итог\s*:|сдача\s*:)/i.test(line)) {
+    if (/^(итого?(?:\s|:|$)|всего(?:\s|:|$)|к оплате(?:\s|:|$)|ckhaka\s*:|округ\s*ление\s*:|подытог\s*:|наличными\s*:|электронными\s*:|итог\s*:|сдача\s*:)/i.test(line)) {
       reachedSummary = true;
     }
-    if (reachedSummary) return;
+    if (reachedSummary) { preserveUnpriced(); return; }
     if (isServiceLine(line)) {
       pending = null;
       return;
     }
+    if (STORE_RULES.some(rule => rule.patterns.some(pattern => pattern.test(line))) || /^(кассовый|цена|кол-во|товар)/i.test(line)) { pending = null; return; }
     const priced = parsePricedLine(line);
     if (!priced) {
-      if (/[a-zа-я]{3}/i.test(line) && !/^\d+$/.test(line)) pending = { text: line, lineNumber: index + 1 };
+      if (/[a-zа-я]{3}/i.test(line) && !/^\d+$/.test(line)) pending = { text: pending ? `${pending.text} ${line}` : line, lineNumber: pending?.lineNumber ?? index + 1 };
       return;
     }
 
@@ -211,7 +225,13 @@ export function parseReceipt(text: string): ParsedReceipt {
     const pack = extractPackage(rawName);
     const receiptUnit = priced.receiptUnit
       ?? (priced.quantity !== null ? (hasKilogramMarker(rawName) ? 'кг' : 'шт') : null);
+    const columns = [...line.matchAll(/\d+[.,]\d{2}(?!\d)/g)].map(match => number(match[0]) as number);
+    const discountAmount = columns.length >= 4 && priced.quantity !== null
+      && Math.abs(columns[0] - columns[1] - columns[2]) < 0.02
+      && Math.abs(columns[2] * priced.quantity - (priced.totalPrice ?? -1)) < 0.02
+      ? Math.round(columns[1] * priced.quantity * 100) / 100 : null;
     items.push({
+      discountAmount,
       lineNumber: pending?.lineNumber ?? index + 1,
       rawName,
       rawText: pending ? `${pending.text}\n${line}` : line,
@@ -226,6 +246,7 @@ export function parseReceipt(text: string): ParsedReceipt {
     pending = null;
   });
 
+  preserveUnpriced();
   const fiscalFn = parseFiscal(text, 'ФН');
   const fiscalFd = parseFiscal(text, 'ФД');
   const fiscalFp = parseFiscal(text, 'ФП(?:Д)?');
@@ -249,7 +270,7 @@ export function parseReceipt(text: string): ParsedReceipt {
 }
 
 export function receiptKey(parsed: Pick<ParsedReceipt, 'fiscalFn' | 'fiscalFd' | 'fiscalFp'>): string | null {
-  return parsed.fiscalFn && parsed.fiscalFd && parsed.fiscalFp
+  return /^\d{16}$/.test(parsed.fiscalFn ?? '') && /^\d{1,10}$/.test(parsed.fiscalFd ?? '') && /^\d{1,10}$/.test(parsed.fiscalFp ?? '')
     ? `${parsed.fiscalFn}:${parsed.fiscalFd}:${parsed.fiscalFp}`
     : null;
 }

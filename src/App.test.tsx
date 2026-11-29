@@ -346,8 +346,8 @@ describe('Recipes', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Начать готовить' })[1]);
 
     const alert = await screen.findByRole('alert');
-    expect(within(alert).getByText(/свёкла: нет в холодильнике, требуется 300 г/)).toBeTruthy();
-    expect((screen.getByRole('button', { name: 'Приготовлено — списать' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(within(alert).getByText(/Недостаточно: доступно 0 г, требуется 300 г/)).toBeTruthy();
+    expect((screen.getByRole('button', { name: 'Завершить приготовление' }) as HTMLButtonElement).disabled).toBe(true);
     expect(api.cookDish).not.toHaveBeenCalled();
   });
 

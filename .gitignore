@@ -5,6 +5,7 @@ coverage/
 .npm-cache/
 .tmp-build/
 .vite/
+.codex-attachments/
 
 # секреты
 .env

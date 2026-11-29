@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowDown, ArrowLeft, ArrowUp, ImagePlus, Plus, Save, Trash2, Utensils } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, ImagePlus, Plus, Save, Trash2 } from 'lucide-react';
+import DishPhoto from '../components/DishPhoto';
+import { prepareDishPhoto, uploadDishPhoto } from '../lib/dishPhotos';
 import { IngredientEditorRow } from '../components/IngredientRow';
 import { FullScreenSpinner, SkeletonRows } from '../components/Loading';
 import { useToast } from '../components/Toast';
@@ -42,6 +44,25 @@ export default function DishEdit() {
   const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
+  const photoInput = useRef<HTMLInputElement>(null);
+  const [photoBlob, setPhotoBlob] = useState<Blob | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [savedRecipeId, setSavedRecipeId] = useState<string | undefined>(dishId);
+  useEffect(() => {
+    if (!photoBlob) { setPhotoPreview(null); return; }
+    const url = URL.createObjectURL(photoBlob);
+    setPhotoPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photoBlob]);
+  const choosePhoto = async (file?: File) => {
+    if (!file) return;
+    setPhotoBusy(true); setPhotoError(null);
+    try { setPhotoBlob(await prepareDishPhoto(file)); }
+    catch (caught) { setPhotoError(caught instanceof Error ? caught.message : 'Не удалось прочитать фотографию.'); }
+    finally { setPhotoBusy(false); }
+  };
 
   /** Подсказки для поля названия ингредиента — из текущего холодильника. */
   const suggestions = useMemo(() => buildIngredientSuggestions(fridge), [fridge]);
@@ -137,6 +158,7 @@ export default function DishEdit() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (busy || photoBusy) return;
 
     const cleaned: DishInput = {
       ...form,
@@ -147,6 +169,7 @@ export default function DishEdit() {
         .map((item, index) => ({ ...item, name: item.name.trim(), sortOrder: index }))
     };
 
+    if (photoBlob) delete cleaned.imagePath;
     const validation = validateDishInput(cleaned);
     if (!validation.ok) {
       setErrors(validation.errors);
@@ -156,12 +179,18 @@ export default function DishEdit() {
 
     setErrors([]);
     setBusy(true);
+    let recipeSaved = false;
     try {
-      const saved = isEdit && dishId ? await api.updateDish(dishId, cleaned) : await api.createDish(cleaned);
+      const saved = savedRecipeId ? await api.updateDish(savedRecipeId, cleaned) : await api.createDish(cleaned);
+      setSavedRecipeId(saved.id);
+      recipeSaved = true;
+      if (photoBlob) await uploadDishPhoto(saved.id, photoBlob);
       toast.show(isEdit ? 'Изменения сохранены.' : `«${saved.title}» добавлено в книгу.`, 'success');
       navigate(`/${saved.sectionId}/${saved.id}`, { replace: !isEdit });
     } catch (caught) {
-      toast.show(caught instanceof Error ? caught.message : 'Не удалось сохранить блюдо', 'error');
+      const message = caught instanceof Error ? caught.message : 'Не удалось сохранить блюдо';
+      if (recipeSaved && photoBlob) setPhotoError('Рецепт сохранён, но фотография не подтверждена. ' + message);
+      toast.show(message, 'error');
     } finally {
       setBusy(false);
     }
@@ -264,10 +293,15 @@ export default function DishEdit() {
 
       <Card className="flex flex-col gap-3">
         <SectionTitle>Фотография</SectionTitle>
-        <div className="grid aspect-[4/3] max-w-md place-items-center rounded-2xl border border-dashed border-cream-400 bg-cream-100 text-terra-500">
-          <div className="text-center"><Utensils className="mx-auto size-10" /><p className="mt-2 text-sm font-bold text-ink-soft">Фотография не добавлена</p></div>
+        <DishPhoto path={form.imagePath === null ? null : existing?.imagePath} preview={photoPreview} title={form.title || 'Фотография блюда'} className="max-w-md rounded-2xl" />
+        {!photoPreview && !existing?.imagePath ? <p className="text-sm text-ink-muted">Фотография не добавлена</p> : null}
+        <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label="Выбрать фотографию блюда" disabled={busy || photoBusy} onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; void choosePhoto(file); }} />
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="ghost" disabled={busy || photoBusy} onClick={() => photoInput.current?.click()}><ImagePlus className="size-4" />{photoBusy ? 'Обрабатываем фото…' : photoPreview || existing?.imagePath && form.imagePath !== null ? 'Заменить фото' : 'Добавить фото'}</Button>
+          {photoPreview || existing?.imagePath && form.imagePath !== null ? <Button type="button" variant="ghost" disabled={busy || photoBusy} onClick={() => { setPhotoBlob(null); setForm(prev => ({ ...prev, imagePath: null })); setPhotoError(null); }}><Trash2 className="size-4" />Удалить фото</Button> : null}
         </div>
-        <Button type="button" variant="ghost" disabled title="Требуется согласованная настройка Supabase Storage" className="self-start"><ImagePlus className="size-4" />Загрузка фото будет доступна после настройки Storage</Button>
+        <p className="text-xs text-ink-muted">JPG, PNG или WebP, до 15 МБ. Фотография сохранится вместе с рецептом.</p>
+        {photoError ? <p role="alert" className="text-sm text-berry-700">{photoError}</p> : null}
       </Card>
 
       <Card className="flex flex-col gap-3">
@@ -347,7 +381,7 @@ export default function DishEdit() {
       ) : null}
 
       <div className="sticky bottom-20 z-10 flex flex-wrap gap-2 rounded-2xl border border-cream-300 bg-white/95 p-3 shadow-lift backdrop-blur md:static md:border-0 md:bg-transparent md:p-0 md:shadow-none">
-        <Button type="submit" size="lg" disabled={busy} className="flex-1 md:flex-none">
+        <Button type="submit" size="lg" disabled={busy || photoBusy} className="flex-1 md:flex-none">
           <Save className="size-4" aria-hidden="true" />
           {busy ? 'Сохраняем…' : isEdit ? 'Сохранить изменения' : 'Создать рецепт'}
         </Button>

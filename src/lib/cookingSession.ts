@@ -1,3 +1,4 @@
+import { defaultUsage, type CookingUsage, type CookUsageInput } from './cookingUsage';
 import type { Dish } from './types';
 
 export const COOKING_SESSION_KEY = 'fridge-cooking-v2';
@@ -17,6 +18,8 @@ export interface CookingSession {
   updatedAt: string;
   completed: boolean;
   operationId: string | null;
+  usage?: CookingUsage[];
+  submittedUsage?: CookUsageInput[];
 }
 
 export function recipeFingerprint(dish: Dish): string {
@@ -38,6 +41,7 @@ export function createCookingSession(dish: Dish, now = new Date().toISOString())
     createdAt: now,
     updatedAt: now,
     completed: false,
+    usage: defaultUsage(dish),
     operationId: null
   };
 }
@@ -66,6 +70,8 @@ export function parseCookingSession(raw: string | null): CookingSession | null {
 
     return {
       ...value,
+      submittedUsage: Array.isArray(value.submittedUsage) && value.submittedUsage.every(item => item && Number.isInteger(item.index) && Number.isFinite(item.amount) && item.amount >= 0 && typeof item.name === 'string' && typeof item.unit === 'string' && Number.isFinite(item.recipe_amount)) ? value.submittedUsage : undefined,
+      usage: Array.isArray(value.usage) && value.usage.every(item => item && typeof item.amount === 'string' && typeof item.used === 'boolean') ? value.usage : undefined,
       preparedIngredients: [...new Set(value.preparedIngredients.filter((index) => Number.isInteger(index) && index >= 0))],
       currentStep: Math.max(0, Number(value.currentStep))
     } as CookingSession;
@@ -89,9 +95,10 @@ export function clearCookingSession(): void {
 }
 
 export function reconcileCookingSession(session: CookingSession, dish: Dish): CookingSession {
+  if (session.operationId) return { ...session, phase: 'confirm' };
   const nextFingerprint = recipeFingerprint(dish);
   if (session.recipeFingerprint === nextFingerprint) {
-    return { ...session, dishTitle: dish.title, currentStep: Math.min(session.currentStep, Math.max(0, dish.steps.length - 1)) };
+    return { ...session, usage: session.usage?.length === dish.ingredients.length ? session.usage : defaultUsage(dish), dishTitle: dish.title, currentStep: Math.min(session.currentStep, Math.max(0, dish.steps.length - 1)) };
   }
   return {
     ...session,
@@ -100,6 +107,7 @@ export function reconcileCookingSession(session: CookingSession, dish: Dish): Co
     phase: 'prep',
     currentStep: 0,
     preparedIngredients: session.preparedIngredients.filter((index) => index < dish.ingredients.length),
+    usage: defaultUsage(dish),
     operationId: null
   };
 }

@@ -5,7 +5,10 @@ import { ToastProvider } from '../components/Toast';
 import ReceiptScan from './ReceiptScan';
 import * as api from '../lib/api';
 import * as ocr from '../lib/receiptOcr';
+import { supabase } from '../lib/supabase';
 import { PYATEROCHKA_COLUMN_OCR } from '../lib/receiptFixtures';
+
+vi.mock('../lib/supabase', () => ({ supabase: { auth: { getUser: vi.fn() } } }));
 
 vi.mock('../lib/api', () => ({
   fetchFridge: vi.fn(),
@@ -13,6 +16,7 @@ vi.mock('../lib/api', () => ({
   fetchReceipts: vi.fn(),
   fetchReceiptItems: vi.fn(),
   createReceiptDraft: vi.fn(),
+  updateReceiptMetadata: vi.fn(),
   importReceipt: vi.fn(),
   deleteReceipt: vi.fn()
 }));
@@ -36,6 +40,8 @@ async function parseText() {
 }
 
 beforeEach(() => {
+  localStorage.clear();
+  vi.mocked(supabase.auth.getUser).mockResolvedValue({ data: { user: { id: 'owner' } }, error: null } as never);
   vi.mocked(api.fetchFridge).mockResolvedValue([]);
   vi.mocked(api.fetchProductAliases).mockResolvedValue([]);
   vi.mocked(api.fetchReceipts).mockResolvedValue([]);
@@ -45,6 +51,7 @@ beforeEach(() => {
     fiscalFn: null, fiscalFd: null, fiscalFp: null, receiptKey: null, status: 'draft',
     importedAt: null, createdAt: '2026-10-19T00:00:00Z'
   });
+  vi.mocked(api.updateReceiptMetadata).mockResolvedValue();
   vi.mocked(api.importReceipt).mockResolvedValue();
   vi.mocked(api.deleteReceipt).mockResolvedValue();
   vi.mocked(ocr.recognizeImage).mockResolvedValue(TEXT);
@@ -66,7 +73,7 @@ describe('экран сканирования чека', () => {
     expect(ocr.recognizeImage).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Распознать' }));
     expect(await screen.findByDisplayValue('Молоко')).toBeTruthy();
-    expect(ocr.recognizeImage).toHaveBeenCalledWith(file, expect.any(Function));
+    expect(ocr.recognizeImage).toHaveBeenCalledWith(file, expect.any(Function), expect.any(AbortSignal));
   });
 
   it('позволяет отредактировать распознанный товар', async () => {
@@ -87,14 +94,15 @@ describe('экран сканирования чека', () => {
     const names = await screen.findAllByLabelText('Продукт') as HTMLInputElement[];
     const amounts = screen.getAllByLabelText('Количество') as HTMLInputElement[];
     const units = screen.getAllByLabelText('Единица') as HTMLSelectElement[];
-    expect(names[0].value).toBe('Конфеты');
-    expect(amounts[0].value).toBe('190');
-    expect(units[0].value).toBe('г');
-    expect(names[1].value).toBe('Драже');
-    expect(names[3].value).toBe('Филе куриное');
+    expect(names[0].value).toBe('Помидоры');
+    expect(names[1].value).toBe('Конфеты');
+    expect(amounts[1].value).toBe('190');
+    expect(units[1].value).toBe('г');
+    expect(names[2].value).toBe('Драже');
+    expect(names[3].value).toBe('Драже');
     expect(names[4].value).toBe('Филе куриное');
-    expect(names[5].value).toBe('Помидоры');
-    expect(amounts[3].value).toBe('722');
+    expect(names[5].value).toBe('Филе куриное');
+    expect(amounts[4].value).toBe('722');
     expect(units[3].value).toBe('г');
   });
 
@@ -110,7 +118,7 @@ describe('экран сканирования чека', () => {
     await parseText();
     fireEvent.click(screen.getByRole('button', { name: 'Добавить выбранное в холодильник' }));
     await waitFor(() => expect(api.createReceiptDraft).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(api.importReceipt).toHaveBeenCalledWith('r1', expect.any(Array), 'Пятёрочка', 'sum'));
+    await waitFor(() => expect(api.importReceipt).toHaveBeenCalledWith('r1', expect.any(Array), 'Пятёрочка', 'sum', false));
     expect(await screen.findByText(/Чек импортирован/)).toBeTruthy();
   });
 
@@ -118,7 +126,7 @@ describe('экран сканирования чека', () => {
     ['Заменить', 'replace'],
     ['Оставить как есть', 'keep'],
     ['Сложить', 'sum']
-  ] as const)('для совпадающего продукта позволяет выбрать «%s»', async (buttonName, conflictMode) => {
+  ] as const)('для совпадающего продукта позволяет выбрать «%s»', async (_buttonName, conflictMode) => {
     vi.mocked(api.fetchFridge).mockResolvedValue([{
       id: 'f1',
       name: 'Молоко',
@@ -130,13 +138,11 @@ describe('экран сканирования чека', () => {
     }]);
     renderPage();
     await parseText();
+    fireEvent.change(screen.getByLabelText('Действие'), { target: { value: conflictMode } });
     fireEvent.click(screen.getByRole('button', { name: 'Добавить выбранное в холодильник' }));
 
-    expect(await screen.findByRole('dialog', { name: 'Такие продукты уже есть' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: buttonName }));
-
     await waitFor(() => expect(api.importReceipt).toHaveBeenCalledWith(
-      'r1', expect.any(Array), 'Пятёрочка', conflictMode
+      'r1', [expect.objectContaining({ action: conflictMode })], 'Пятёрочка', 'sum', false
     ));
   });
 
@@ -146,13 +152,14 @@ describe('экран сканирования чека', () => {
     const price = screen.getByLabelText('Цена, ₽') as HTMLInputElement;
     expect(price.value).toBe('89.9');
     fireEvent.change(price, { target: { value: '87.50' } });
+    fireEvent.click(screen.getByLabelText(/Я проверил сумму/));
     fireEvent.click(screen.getByRole('button', { name: 'Добавить выбранное в холодильник' }));
     await waitFor(() => expect(api.createReceiptDraft).toHaveBeenCalledWith(
       expect.objectContaining({ items: [expect.objectContaining({ totalPrice: 87.5 })] })
     ));
   });
 
-  it('удаляет импортированный чек из истории после подтверждения', async () => {
+  it('не позволяет удалить импортированный чек', async () => {
     vi.mocked(api.fetchReceipts).mockResolvedValue([{
       id: 'r2', store: 'Пятёрочка', source: 'camera', purchasedAt: null, totalAmount: 56.13,
       fiscalFn: null, fiscalFd: null, fiscalFp: null, receiptKey: null, status: 'imported',
@@ -160,10 +167,8 @@ describe('экран сканирования чека', () => {
     }]);
     renderPage();
     const remove = await screen.findByRole('button', { name: 'Удалить чек Пятёрочка' });
-    fireEvent.click(remove);
-    fireEvent.click(screen.getByRole('button', { name: 'Удалить чек' }));
-    await waitFor(() => expect(api.deleteReceipt).toHaveBeenCalledWith('r2'));
-    expect(screen.queryByText('Импортирован')).toBeNull();
+    expect((remove as HTMLButtonElement).disabled).toBe(true);
+    expect(api.deleteReceipt).not.toHaveBeenCalled();
   });
 
   it('считает импорт успешным, даже если последующее обновление списка не загрузилось', async () => {
@@ -209,5 +214,50 @@ describe('экран сканирования чека', () => {
     await parseText();
     fireEvent.click(screen.getByRole('button', { name: 'Добавить выбранное в холодильник' }));
     expect((await screen.findByRole('alert')).textContent).toContain('нужно войти');
+  });
+});
+
+describe('черновики и проверка покупки', () => {
+  it('сохраняет исправления без исходного текста и фискальных реквизитов', async () => {
+    renderPage(); await parseText();
+    fireEvent.change(screen.getByLabelText('Количество'), { target: { value: '1860' } });
+    await waitFor(() => expect(JSON.parse(localStorage.getItem('receipt-draft-v2:owner') ?? '{}').items?.[0].fridgeAmount).toBe(1860));
+    const saved = JSON.parse(localStorage.getItem('receipt-draft-v2:owner')!);
+    expect(saved.parsed.rawText).toBe(''); expect(saved.parsed.fiscalFn).toBeNull(); expect(saved.operationId).toBeTruthy();
+  });
+  it('предлагает восстановить черновик и сохраняет идентификатор операции', async () => {
+    const first = renderPage(); await parseText();
+    fireEvent.change(screen.getByLabelText('Количество'), { target: { value: '1860' } });
+    await waitFor(() => expect(localStorage.getItem('receipt-draft-v2:owner')).toBeTruthy());
+    const operationId = JSON.parse(localStorage.getItem('receipt-draft-v2:owner')!).operationId;
+    first.unmount(); renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'Продолжить импорт' }));
+    expect((screen.getByLabelText('Количество') as HTMLInputElement).value).toBe('1860');
+    fireEvent.click(screen.getByRole('button', { name: 'Добавить выбранное в холодильник' }));
+    await waitFor(() => expect(api.createReceiptDraft).toHaveBeenCalledWith(expect.objectContaining({ operationId })));
+    await waitFor(() => expect(localStorage.getItem('receipt-draft-v2:owner')).toBeNull());
+  });
+  it('сохраняет черновик после ошибки импорта', async () => {
+    vi.mocked(api.importReceipt).mockRejectedValueOnce(new Error('Сеть недоступна'));
+    renderPage(); await parseText();
+    fireEvent.click(screen.getByRole('button', { name: 'Добавить выбранное в холодильник' }));
+    await waitFor(() => expect(api.importReceipt).toHaveBeenCalled());
+    await waitFor(() => expect(localStorage.getItem('receipt-draft-v2:owner')).toBeTruthy());
+    expect((screen.getByLabelText('Количество') as HTMLInputElement).value).toBe('930');
+  });
+  it('пересчитывает упаковки, сохраняя оплаченную стоимость', async () => {
+    renderPage(); await parseText();
+    fireEvent.change(screen.getByLabelText('Упаковок'), { target: { value: '2' } });
+    expect((screen.getByLabelText('Количество') as HTMLInputElement).value).toBe('1860');
+    expect((screen.getByLabelText('Цена, ₽') as HTMLInputElement).value).toBe('89.9');
+  });
+  it('восстанавливает автоматически исключённый товар', async () => {
+    renderPage();
+    fireEvent.change(screen.getByLabelText('…или вставьте текст электронного чека'), { target: { value: 'ПАКЕТ 1 x 5,00 5,00\nИТОГО 5,00' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Разобрать текст' }));
+    const excluded = screen.getByText('Исключённые').closest('details')!;
+    fireEvent.click(excluded.querySelector('summary')!); excluded.open = true;
+    fireEvent.click(screen.getByRole('checkbox'));
+    expect((screen.getByLabelText('Продукт') as HTMLInputElement).disabled).toBe(false);
   });
 });

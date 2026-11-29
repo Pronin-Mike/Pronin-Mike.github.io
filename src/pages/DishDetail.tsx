@@ -1,6 +1,7 @@
+import DishPhoto from '../components/DishPhoto';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Clock, Pencil, Play, Trash2, Utensils } from 'lucide-react';
+import { ArrowLeft, Clock, Pencil, Play, Trash2 } from 'lucide-react';
 import ConfirmDialog from '../components/ConfirmDialog';
 import CookingMode from '../components/CookingMode';
 import { IngredientViewRow } from '../components/IngredientRow';
@@ -22,7 +23,7 @@ import { clearCookingSession, createCookingSession, loadCookingSession, reconcil
 
 export default function DishDetail() {
   const { sectionId = '', dishId = '' } = useParams<{ sectionId: string; dishId: string }>();
-  const { sections, dishes, fridgeIndex, loading, error, reload, cook } = useCookbook();
+  const { sections, dishes, fridgeIndex, loading, error, reload, reloadFridge, cook } = useCookbook();
   const toast = useToast();
   const navigate = useNavigate();
 
@@ -152,7 +153,7 @@ export default function DishDetail() {
 
       <Card className="p-5">
         <div className="grid gap-5 md:grid-cols-[minmax(220px,360px)_1fr]">
-          <div className="grid aspect-[4/3] place-items-center rounded-2xl bg-gradient-to-br from-terra-50 to-cream-200 text-terra-500"><Utensils className="size-12" aria-hidden="true" /></div>
+          <DishPhoto path={dish.imagePath} title={dish.title} className="rounded-2xl" />
           <div className="min-w-0 flex-1">
             <h1 className="font-display text-2xl leading-tight text-ink">{dish.title}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -297,7 +298,7 @@ export default function DishDetail() {
         }}
       />
 
-      {cookingSession ? <CookingMode dish={dish} fridgeIndex={fridgeIndex} initialSession={cookingSession} onCook={cook} onClose={() => setCookingSession(null)} onCompleted={() => { setCookingSession(null); toast.show('Готовка завершена, продукты списаны.', 'success'); }} onCancelled={() => { setCookingSession(null); toast.show('Готовка отменена. Запасы не изменены.', 'info'); }} /> : null}
+      {cookingSession ? <CookingMode dish={dish} fridgeIndex={fridgeIndex} initialSession={cookingSession} onCook={cook} onRefresh={reloadFridge} onClose={() => setCookingSession(null)} onCompleted={() => { setCookingSession(null); toast.show('Готовка завершена, продукты списаны.', 'success'); }} onCancelled={() => { setCookingSession(null); toast.show('Готовка отменена. Запасы не изменены.', 'info'); }} /> : null}
     </div>
   );
 }

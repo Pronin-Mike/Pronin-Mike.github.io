@@ -1,4 +1,5 @@
-import { Clock, Utensils } from 'lucide-react';
+import DishPhoto from './DishPhoto';
+import { Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { Availability, Dish, FridgeItem } from '../lib/types';
 import { fridgeKey } from '../lib/availability';
@@ -37,9 +38,7 @@ export default function DishCard({ dish, availability, fridgeIndex, expiryStatus
         aria-label={`Открыть рецепт «${dish.title}»`}
         className="absolute inset-0 z-10 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terra-500 focus-visible:ring-inset"
       />
-      <div className="grid aspect-[4/3] w-full place-items-center self-start bg-gradient-to-br from-terra-50 to-cream-200 text-terra-500">
-        <Utensils className="size-10" aria-hidden="true" />
-      </div>
+      <DishPhoto path={dish.imagePath} title={dish.title} className="self-start" />
       <div className={cn('flex min-w-0 flex-1 flex-col p-4', mode === 1 && 'sm:p-5')}>
         <div className="min-w-0">
           <h2 className="line-clamp-2 font-display text-[17px] font-extrabold leading-snug text-ink transition-colors group-hover:text-terra-700">{dish.title}</h2>

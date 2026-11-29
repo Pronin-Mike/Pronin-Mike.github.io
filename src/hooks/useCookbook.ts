@@ -1,3 +1,4 @@
+import type { CookUsageInput } from '../lib/cookingUsage';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import * as api from '../lib/api';
 import { indexFridge } from '../lib/availability';
@@ -23,7 +24,7 @@ export interface CookbookData {
   reload: () => Promise<void>;
   reloadFridge: () => Promise<void>;
   /** Вызывает RPC cook_dish и обновляет холодильник; ошибки бросает наружу. */
-  cook: (dishId: string, operationId: string) => Promise<CookResult>;
+  cook: (dishId: string, operationId: string, usage?: CookUsageInput[]) => Promise<CookResult>;
 }
 
 function toMessage(error: unknown, fallback: string): string {
@@ -79,9 +80,9 @@ export function useCookbook(): CookbookData {
   const fridgeIndexed = useMemo(() => indexFridge(fridge), [fridge]);
 
   const cook = useCallback(
-    async (dishId: string, operationId: string) => {
-      const result = await api.cookDish(dishId, operationId);
-      if (result.success) await reloadFridge();
+    async (dishId: string, operationId: string, usage?: CookUsageInput[]) => {
+      const result = usage ? await api.cookDish(dishId, operationId, usage) : await api.cookDish(dishId, operationId);
+      await reloadFridge();
       return result;
     },
     [reloadFridge]

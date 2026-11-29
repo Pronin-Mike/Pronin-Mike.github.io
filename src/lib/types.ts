@@ -29,6 +29,7 @@ export interface Section {
 }
 
 export interface DishIngredient {
+  id?: string;
   name: string;
   amount: number;
   unit: Unit;
@@ -36,6 +37,7 @@ export interface DishIngredient {
 }
 
 export interface Dish {
+  imagePath?: string | null;
   id: string;
   title: string;
   sectionId: string;
@@ -63,6 +65,7 @@ export interface FridgeItem {
 
 /** Данные формы блюда (создание и редактирование). */
 export interface DishInput {
+  imagePath?: string | null;
   title: string;
   sectionId: string;
   timeMin: number | null;
@@ -128,9 +131,19 @@ export interface Receipt {
   importedAt: string | null;
   createdAt: string;
   itemCount?: number;
+  importedCost?: number;
+  unknownCostCount?: number;
 }
 
 export interface ReceiptItem {
+  discountAmount?: number | null;
+  classification?: 'food' | 'nonfood' | 'unknown';
+  expiryEstimated?: boolean;
+  action?: ReceiptConflictMode | 'create';
+  expiresAt?: string | null;
+  packageAmount?: number | null;
+  packageUnit?: Unit | null;
+  confirmed?: boolean;
   id?: string;
   /** Существующие строки холодильника той же канонической категории; в историю чека не записывается. */
   matchedFridgeIds?: string[];
@@ -186,6 +199,7 @@ export interface Availability {
 
 export interface CookResult {
   success: boolean;
+  message?: string;
   missing: MissingIngredient[];
   cost?: number;
   costComplete?: boolean;
@@ -248,6 +262,7 @@ export type ProductMovementRow = {
 };
 
 export type DishRow = {
+  image_path?: string | null;
   id: string;
   title: string;
   section_id: string;
@@ -274,6 +289,8 @@ export type CookLogRow = {
 };
 
 export type ReceiptRow = {
+  import_request: unknown | null;
+  import_result: unknown | null;
   id: string;
   user_id: string;
   store: string | null;
@@ -290,6 +307,10 @@ export type ReceiptRow = {
 };
 
 export type ReceiptItemRow = {
+  action?: ReceiptConflictMode | 'create';
+  expires_at?: string | null;
+  package_amount?: number | null;
+  package_unit?: string | null;
   id: string;
   receipt_id: string;
   line_number: number;
@@ -320,6 +341,7 @@ export type ProductAliasRow = {
 
 /** Строка view dishes_full: ингредиенты приходят jsonb-агрегатом. */
 export type DishFullRow = {
+  image_path?: string | null;
   id: string;
   title: string;
   section_id: string;
@@ -357,6 +379,7 @@ export type FridgeItemUpdate = {
 };
 
 export type DishInsert = {
+  image_path?: string | null;
   id?: string;
   title: string;
   section_id: string;
@@ -366,6 +389,7 @@ export type DishInsert = {
 };
 
 export type DishUpdate = {
+  image_path?: string | null;
   title?: string;
   section_id?: string;
   time_min?: number | null;
@@ -433,9 +457,10 @@ export type Database = {
     };
     Functions: {
       cook_dish: {
-        Args: { p_dish_id: string; p_operation_id: string };
+        Args: { p_dish_id: string; p_operation_id: string; p_usage?: unknown };
         Returns: unknown;
       };
+      create_receipt_draft: { Args: { p_id: string; p_receipt: unknown }; Returns: unknown };
       import_receipt: {
         Args: { p_receipt_id: string; p_items: unknown; p_aliases: unknown; p_conflict_mode: ReceiptConflictMode };
         Returns: unknown;

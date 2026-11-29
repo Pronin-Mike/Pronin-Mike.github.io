@@ -60,14 +60,16 @@ describe('парсер синтетических чеков', () => {
 
   it('не выдумывает количество при повреждённом OCR', () => {
     const parsed = parseReceipt('НЕИЗВЕСТНЫЙ ПРОДУКТ 12O,ОО');
-    expect(parsed.items).toEqual([]);
+    expect(parsed.items).toHaveLength(1);
+    expect(parsed.items[0]).toMatchObject({ quantity: null, totalPrice: null, confidence: 'low' });
   });
 
   it('разбирает колоночный чек Пятёрочки и OCR-варианты единиц', () => {
     const parsed = parseReceipt(PYATEROCHKA_COLUMN_OCR);
-    expect(parsed.items).toHaveLength(6);
+    expect(parsed.items).toHaveLength(7);
 
     const matched = parsed.items.map((item) => matchReceiptItem(item, [], []));
+    expect(matched[6].includeInFridge).toBe(false);
     expect(matched[0]).toMatchObject({
       normalizedName: 'Конфеты',
       fridgeAmount: 190,

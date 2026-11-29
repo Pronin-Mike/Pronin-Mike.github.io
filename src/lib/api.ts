@@ -1,3 +1,4 @@
+import type { CookUsageInput } from './cookingUsage';
 /* ============================================================================
  * api.ts — ВСЕ обращения к Supabase собраны здесь.
  *
@@ -50,7 +51,7 @@ function raise(context: string, error: { message?: string } | null): never {
 function raiseReceipt(context: string, error: { message?: string; code?: string } | null): never {
   const message = error?.message?.toLocaleLowerCase('ru') ?? '';
   if (error?.code === '23514') {
-    throw new Error(`Схема чеков несовместима с приложением. Повторно выполните актуальный sql/receipt-scanner.sql. Причина Supabase: ${error.message ?? error.code}`);
+    throw new Error(`Схема чеков несовместима с приложением. Примените актуальные миграции Supabase. Причина Supabase: ${error.message ?? error.code}`);
   }
   if (
     error?.code === 'PGRST202'
@@ -100,6 +101,7 @@ function toIngredient(row: DishIngredientRow): DishIngredient {
     name: row.name,
     amount: round3(Number(row.amount)),
     unit: toUnit(row.unit),
+    id: row.id,
     sortOrder: row.sort_order ?? 0
   };
 }
@@ -124,6 +126,7 @@ export function normalizeIngredients(raw: unknown): DishIngredient[] {
       const amount = Number(record.amount);
       const sortOrder = Number(record.sort_order);
       return {
+        id: typeof record.id === 'string' ? record.id : undefined,
         name: String(record.name ?? '').trim(),
         amount: Number.isFinite(amount) ? round3(amount) : 0,
         unit: toUnit(record.unit),
@@ -142,6 +145,7 @@ function toDish(row: DishRow, ingredients: DishIngredient[]): Dish {
     timeMin: typeof row.time_min === 'number' ? row.time_min : null,
     steps: Array.isArray(row.steps) ? row.steps.filter((step) => typeof step === 'string') : [],
     notes: row.notes ?? '',
+    imagePath: row.image_path ?? null,
     ingredients
   };
 }
@@ -154,6 +158,7 @@ function toDishFromFull(row: DishFullRow): Dish {
     timeMin: typeof row.time_min === 'number' ? row.time_min : null,
     steps: Array.isArray(row.steps) ? row.steps.filter((step) => typeof step === 'string') : [],
     notes: row.notes ?? '',
+    imagePath: row.image_path ?? null,
     ingredients: normalizeIngredients(row.ingredients)
   };
 }
@@ -347,6 +352,8 @@ function toReceipt(row: ReceiptRow): Receipt {
 function toReceiptItem(row: ReceiptItemRow): ReceiptItem {
   return {
     id: row.id,
+    action: row.action ?? undefined, expiresAt: row.expires_at,
+    packageAmount: row.package_amount, packageUnit: row.package_unit as Unit | null,
     lineNumber: row.line_number,
     rawName: row.raw_name,
     normalizedName: row.normalized_name,
@@ -378,6 +385,7 @@ export async function fetchProductAliases(): Promise<ProductAlias[]> {
 }
 
 export interface ReceiptDraftInput {
+  operationId?: string;
   store: string | null;
   source: ReceiptSource;
   purchasedAt: string | null;
@@ -390,62 +398,21 @@ export interface ReceiptDraftInput {
 }
 
 export async function createReceiptDraft(input: ReceiptDraftInput): Promise<Receipt> {
-  const { data: userResult, error: userError } = await supabase.auth.getUser();
-  if (userError || !userResult.user) throw new Error('Для сохранения чека нужно войти в приложение');
-
-  if (input.receiptKey) {
-    const duplicate = await supabase
-      .from('receipts')
-      .select('id, status')
-      .eq('user_id', userResult.user.id)
-      .eq('receipt_key', input.receiptKey)
-      .maybeSingle();
-    if (duplicate.error) raiseReceipt('Не удалось проверить повторный чек', duplicate.error);
-    if (duplicate.data) throw new Error('Этот чек уже сохранён. Откройте его в истории чеков.');
-  }
-
-  const inserted = await supabase.from('receipts').insert({
-    user_id: userResult.user.id,
-    store: input.store,
-    source: input.source,
-    purchased_at: input.purchasedAt,
-    total_amount: input.totalAmount,
-    fiscal_fn: input.fiscalFn,
-    fiscal_fd: input.fiscalFd,
-    fiscal_fp: input.fiscalFp,
-    receipt_key: input.receiptKey,
-    status: 'draft'
-  }).select('*').single();
-  if (inserted.error || !inserted.data) raiseReceipt('Не удалось сохранить черновик чека', inserted.error);
-
-  const receipt = toReceipt(inserted.data);
-  const rows = input.items.map((item) => ({
-    receipt_id: receipt.id,
-    line_number: item.lineNumber,
-    raw_name: item.rawName,
-    normalized_name: item.normalizedName,
-    receipt_quantity: item.receiptQuantity,
-    receipt_unit: item.receiptUnit,
-    fridge_amount: item.fridgeAmount,
-    fridge_unit: item.fridgeUnit,
-    unit_price: item.unitPrice,
-    total_price: item.totalPrice,
-    include_in_fridge: item.includeInFridge,
-    match_status: item.matchStatus
-  }));
-  const itemsResult = await supabase.from('receipt_items').insert(rows);
-  if (itemsResult.error) {
-    await supabase.from('receipts').delete().eq('id', receipt.id).eq('status', 'draft');
-    raiseReceipt('Не удалось сохранить позиции чека', itemsResult.error);
-  }
-  return receipt;
+  const { data, error } = await supabase.rpc('create_receipt_draft', {
+    p_id: input.operationId ?? crypto.randomUUID(),
+    p_receipt: { store: input.store, source: input.source, purchased_at: input.purchasedAt ? new Date(input.purchasedAt).toISOString() : null, total_amount: input.totalAmount,
+      fiscal_fn: input.fiscalFn, fiscal_fd: input.fiscalFd, fiscal_fp: input.fiscalFp }
+  });
+  if (error || !data) raiseReceipt('Не удалось сохранить черновик чека', error);
+  return toReceipt(data as ReceiptRow);
 }
 
 export async function importReceipt(
   receiptId: string,
   items: ReceiptItem[],
   store: string | null,
-  conflictMode: ReceiptConflictMode = 'sum'
+  conflictMode: ReceiptConflictMode = 'sum',
+  totalsReviewed = false
 ): Promise<void> {
   const aliases = items
     .filter((item) => item.includeInFridge && item.matchStatus === 'manual')
@@ -453,10 +420,8 @@ export async function importReceipt(
       store,
       raw_name_key: receiptNameKey(item.rawName),
       product_name: item.normalizedName.trim(),
-      package_amount: item.fridgeAmount && item.receiptQuantity && item.receiptQuantity > 0
-        ? item.fridgeAmount / item.receiptQuantity
-        : item.fridgeAmount,
-      package_unit: item.fridgeUnit
+      package_amount: item.packageAmount ?? null,
+      package_unit: item.packageUnit ?? null
     }));
   const payload = items.map((item) => ({
     line_number: item.lineNumber,
@@ -470,8 +435,12 @@ export async function importReceipt(
     total_price: item.totalPrice,
     include_in_fridge: item.includeInFridge,
     match_status: item.matchStatus,
-    fridge_ids: item.matchedFridgeIds ?? [],
-    expires_at: item.includeInFridge ? defaultExpiresAt(item.normalizedName) : null
+    totals_reviewed: totalsReviewed,
+    fridge_ids: [],
+    action: item.action ?? conflictMode,
+    package_amount: item.packageAmount ?? null,
+    package_unit: item.packageUnit ?? null,
+    expires_at: item.expiresAt ?? null
   }));
   const { error } = await supabase.rpc('import_receipt', {
     p_receipt_id: receiptId,
@@ -499,11 +468,15 @@ export async function normalizeFridgeNames(groups: FridgeNameNormalizationGroup[
 export async function fetchReceipts(): Promise<Receipt[]> {
   const receipts = await supabase.from('receipts').select('*').order('created_at', { ascending: false });
   if (receipts.error) raiseReceipt('Не удалось загрузить историю чеков', receipts.error);
-  const itemRows = await supabase.from('receipt_items').select('receipt_id');
+  const itemRows = await supabase.from('receipt_items').select('receipt_id,total_price,include_in_fridge,action');
   if (itemRows.error) raiseReceipt('Не удалось загрузить позиции чеков', itemRows.error);
   const counts = new Map<string, number>();
   for (const row of itemRows.data ?? []) counts.set(row.receipt_id, (counts.get(row.receipt_id) ?? 0) + 1);
-  return (receipts.data ?? []).map((row: ReceiptRow) => ({ ...toReceipt(row), itemCount: counts.get(row.id) ?? 0 }));
+  return (receipts.data ?? []).map((row: ReceiptRow) => {
+    const included = (itemRows.data ?? []).filter(item => item.receipt_id === row.id && item.include_in_fridge && item.action !== 'keep');
+    return { ...toReceipt(row), itemCount: counts.get(row.id) ?? 0,
+      importedCost: included.reduce((sum, item) => sum + (item.total_price ?? 0), 0), unknownCostCount: included.filter(item => item.total_price === null).length };
+  });
 }
 
 export async function fetchReceiptItems(receiptId: string): Promise<ReceiptItem[]> {
@@ -591,6 +564,7 @@ async function insertIngredients(dishId: string, ingredients: DishIngredient[]):
 
 function toDishPayload(input: DishInput): DishInsert {
   return {
+    ...(input.imagePath !== undefined ? { image_path: input.imagePath } : {}),
     title: input.title.trim(),
     section_id: input.sectionId,
     time_min: input.timeMin,
@@ -668,9 +642,17 @@ function normalizeCookResult(raw: unknown): CookResult {
   };
 }
 
-export async function cookDish(dishId: string, operationId: string): Promise<CookResult> {
-  const { data, error } = await supabase.rpc('cook_dish', { p_dish_id: dishId, p_operation_id: operationId });
-  if (error) raise('Не удалось приготовить блюдо', error);
+export async function cookDish(dishId: string, operationId: string, usage?: CookUsageInput[]): Promise<CookResult> {
+  const { data, error } = await supabase.rpc('cook_dish', { p_dish_id: dishId, p_operation_id: operationId, ...(usage ? { p_usage: usage } : {}) });
+  if (error) {
+    // A database/PostgREST error is a definite rejection, unlike a lost HTTP response.
+    if (/^(?:[A-Z0-9]{5}|PGRST[0-9]+)$/.test(error.code ?? '')) {
+      return { success: false, missing: [], message: error.message === 'Recipe changed'
+        ? 'Рецепт изменился. Сверните готовку, обновите страницу и откройте сохранённую сессию.'
+        : 'Сервер отклонил приготовление. Проверьте данные и доступ к рецепту, затем повторите попытку.' };
+    }
+    throw new Error('Не удалось получить ответ сервера. Проверьте соединение и повторите запрос.');
+  }
   return normalizeCookResult(data);
 }
 
@@ -798,4 +780,19 @@ export async function importDishes(
   }
 
   return { added, errors };
+}
+
+export async function updateProductAlias(alias: ProductAlias): Promise<void> {
+  const { error } = await supabase.from('product_aliases').update({ product_name: alias.productName,
+    package_amount: alias.packageAmount, package_unit: alias.packageUnit }).eq('id', alias.id);
+  if (error) raiseReceipt('Не удалось изменить соответствие', error);
+}
+export async function deleteProductAlias(id: string): Promise<void> {
+  const { error } = await supabase.from('product_aliases').delete().eq('id', id);
+  if (error) raiseReceipt('Не удалось удалить соответствие', error);
+}
+
+export async function updateReceiptMetadata(id: string, input: { store: string; purchasedAt: string | null; totalAmount: number | null }): Promise<void> {
+  const { error } = await supabase.from('receipts').update({ store: input.store, purchased_at: input.purchasedAt ? new Date(input.purchasedAt).toISOString() : null, total_amount: input.totalAmount }).eq('id',id).eq('status','draft');
+  if (error) raiseReceipt('Не удалось сохранить сведения чека',error);
 }
