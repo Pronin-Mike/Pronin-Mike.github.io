@@ -12,6 +12,7 @@ import { getExpiryStatus } from '../lib/shelfLife';
 import type { CookingSession } from '../lib/cookingSession';
 import { clearCookingSession, saveCookingSession } from '../lib/cookingSession';
 import type { CookResult, Dish, FridgeItem } from '../lib/types';
+import { acquirePageScrollLock } from '../lib/scrollLock';
 
 interface CookingModeProps {
   dish: Dish;
@@ -43,11 +44,7 @@ export default function CookingMode({ dish, fridgeIndex, initialSession, onClose
   const cost = useMemo(() => dishCost(dish, fridgeIndex), [dish, fridgeIndex]);
   const availability = useMemo(() => checkDish(dish, fridgeIndex), [dish, fridgeIndex]);
 
-  useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = previousOverflow; };
-  }, []);
+  useEffect(() => acquirePageScrollLock(), []);
 
   useEffect(() => {
     setSession((current) => saveCookingSession(current));

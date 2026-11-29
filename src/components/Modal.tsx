@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom';
 import { ArrowLeft, X } from 'lucide-react';
 import { cn, IconButton } from './ui';
+import { acquirePageScrollLock } from '../lib/scrollLock';
 
 export interface ModalProps {
   open: boolean;
@@ -24,42 +25,6 @@ const SIZES = {
   add: 'md:max-w-[630px]',
   lg: 'md:max-w-3xl'
 } as const;
-
-let scrollLockDepth = 0;
-let lockedScrollY = 0;
-let previousBodyStyles: Partial<CSSStyleDeclaration> = {};
-
-function lockPageScroll() {
-  scrollLockDepth += 1;
-  if (scrollLockDepth > 1) return;
-
-  lockedScrollY = window.scrollY;
-  previousBodyStyles = {
-    position: document.body.style.position,
-    top: document.body.style.top,
-    left: document.body.style.left,
-    right: document.body.style.right,
-    width: document.body.style.width,
-    overflow: document.body.style.overflow
-  };
-  Object.assign(document.body.style, {
-    position: 'fixed',
-    top: `-${lockedScrollY}px`,
-    left: '0',
-    right: '0',
-    width: '100%',
-    overflow: 'hidden'
-  });
-}
-
-function unlockPageScroll() {
-  scrollLockDepth = Math.max(0, scrollLockDepth - 1);
-  if (scrollLockDepth > 0) return;
-  Object.assign(document.body.style, previousBodyStyles);
-  if (!navigator.userAgent.includes('jsdom')) {
-    window.scrollTo({ top: lockedScrollY, behavior: 'auto' });
-  }
-}
 
 export default function Modal({
   open,
@@ -110,7 +75,7 @@ export default function Modal({
       }
     };
 
-    lockPageScroll();
+    const releaseScrollLock = acquirePageScrollLock();
     document.addEventListener('keydown', onKeyDown);
     const focusTimer = window.setTimeout(() => {
       const firstFocusable = boxRef.current?.querySelector<HTMLElement>(
@@ -121,7 +86,7 @@ export default function Modal({
 
     return () => {
       window.clearTimeout(focusTimer);
-      unlockPageScroll();
+      releaseScrollLock();
       document.removeEventListener('keydown', onKeyDown);
       previousFocus?.focus({ preventScroll: true });
     };
