@@ -38,7 +38,7 @@ export default function DishCard({ dish, availability, fridgeIndex, expiryStatus
         aria-label={`Открыть рецепт «${dish.title}»`}
         className="absolute inset-0 z-10 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terra-500 focus-visible:ring-inset"
       />
-      <DishPhoto path={dish.imagePath} title={dish.title} className="self-start" />
+      <DishPhoto path={dish.imagePath} title={dish.title} fill={mode === 1} className={mode === 1 ? 'self-stretch' : 'self-start'} />
       <div className={cn('flex min-w-0 flex-1 flex-col p-4', mode === 1 && 'sm:p-5')}>
         <div className="min-w-0">
           <h2 className="line-clamp-2 font-display text-[17px] font-extrabold leading-snug text-ink transition-colors group-hover:text-terra-700">{dish.title}</h2>
