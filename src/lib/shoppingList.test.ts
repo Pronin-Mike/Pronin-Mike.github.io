@@ -2,6 +2,44 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({ rpc: vi.fn(), from: vi.fn() }));
 vi.mock('./supabase', () => ({ supabase: mocks }));
 import { addShoppingIngredients, fetchShoppingList, setShoppingItemBought, deleteShoppingItems } from './api';
+import { shoppingShortages, type ShoppingItem } from './shoppingList';
+import type { FridgeItem } from './types';
+
+const breadStock = (amount: number, expiresAt: string | null = null): FridgeItem => ({
+  id: 'bread', name: ' ХЛЕБ ', unit: 'г', amount, expiresAt, updatedAt: null
+});
+const demand = (name: string, amount: number, unit = 'г'): ShoppingItem => ({
+  id: name, name, amount, unit, bought: false
+});
+
+describe('shopping shortages', () => {
+  it('subtracts stock once from total demand across both sandwiches', () => {
+    const items = [demand('хлеб', 120), demand('яйцо', 2, 'шт'), demand('огурец', 1, 'шт')];
+    expect(shoppingShortages(items, [breadStock(100)]).map(({ name, amount }) => ({ name, amount }))).toEqual([
+      { name: 'хлеб', amount: 20 }, { name: 'яйцо', amount: 2 }, { name: 'огурец', amount: 1 }
+    ]);
+    expect(items[0].amount).toBe(120);
+  });
+  it('hides fully stocked ingredients but retains demand for later additions', () => {
+    expect(shoppingShortages([demand('хлеб', 60)], [breadStock(100)])).toEqual([]);
+    expect(shoppingShortages([demand('хлеб', 120)], [breadStock(100)])[0].amount).toBe(20);
+    expect(shoppingShortages([demand('хлеб', 120)], [breadStock(200)])).toEqual([]);
+  });
+  it('sums duplicate stock, ignores expired products and matches units exactly', () => {
+    const items = [demand('хлеб', 120), demand('хлеб', 1, 'шт')];
+    expect(shoppingShortages(items, [breadStock(40), breadStock(60), breadStock(500, '2000-01-01')]).map((item) => item.amount)).toEqual([20, 1]);
+  });
+  it('uses stock only once even if input has duplicate demand rows', () => {
+    expect(shoppingShortages([demand('хлеб', 60), { ...demand('хлеб', 60), id: 'second' }], [breadStock(100)]).map((item) => item.amount)).toEqual([20]);
+  });
+  it('keeps purchased history from consuming stock for pending purchases', () => {
+    const items = [{ ...demand('хлеб', 60), bought: true }, demand('хлеб', 120)];
+    expect(shoppingShortages(items, [breadStock(100)]).map((item) => item.amount)).toEqual([60, 20]);
+  });
+  it('rounds fractional shortages', () => {
+    expect(shoppingShortages([demand('хлеб', 0.3)], [breadStock(0.1)])[0].amount).toBe(0.2);
+  });
+});
 
 describe('shopping list API', () => {
   beforeEach(() => vi.resetAllMocks());
