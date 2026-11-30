@@ -10,6 +10,7 @@ import {
   Plus,
   Refrigerator,
   ScanLine,
+  ShoppingCart,
   Settings as SettingsIcon
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -24,6 +25,7 @@ const PRIMARY_ITEMS = [
 ] as const;
 
 const MORE_ITEMS = [
+  { to: '/shopping', label: 'Список покупок', icon: ShoppingCart },
   { to: '/receipts', label: 'Сканер чеков', icon: ScanLine },
   { to: '/dish/new', label: 'Добавить рецепт', icon: Plus },
   { to: '/import', label: 'Импорт', icon: ImportIcon },
@@ -129,6 +131,9 @@ export default function Layout() {
               <SettingsIcon className="size-5" aria-hidden="true" />
             </NavLink>
           </nav>
+          <NavLink to="/shopping" aria-label="Список покупок" className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-bold text-terra-600 lg:ml-0">
+            <ShoppingCart className="size-5" aria-hidden="true" /><span className="hidden xl:inline">Покупки</span>
+          </NavLink>
         </div>
       </header>
 

@@ -4,7 +4,8 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import ServingsControl from '../components/ServingsControl';
 import { parseServings, scaleDish } from '../lib/servings';
 import { defaultUsage, evaluateUsage, type CookUsageInput } from '../lib/cookingUsage';
-import { ArrowLeft, Clock, Pencil, Play, Trash2 } from 'lucide-react';
+import { ArrowLeft, Clock, Pencil, Play, ShoppingCart, Trash2 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import ConfirmDialog from '../components/ConfirmDialog';
 import CookingMode from '../components/CookingMode';
 import { IngredientViewRow } from '../components/IngredientRow';
@@ -28,6 +29,7 @@ export default function DishDetail() {
   const { sectionId = '', dishId = '' } = useParams<{ sectionId: string; dishId: string }>();
   const { sections, dishes, fridgeIndex, loading, error, reload, reloadFridge, cook } = useCookbook();
   const toast = useToast();
+  const { session } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const servings = parseServings(searchParams.get('servings'));
@@ -43,6 +45,7 @@ export default function DishDetail() {
   const [quickOperationId, setQuickOperationId] = useState<string | null>(null);
   const [cookingSession, setCookingSession] = useState<CookingSession | null>(null);
   const [busy, setBusy] = useState(false);
+  const [addingShopping, setAddingShopping] = useState(false);
 
   const baseDish = useMemo(() => dishes.find((item) => item.id === dishId) ?? null, [dishes, dishId]);
   const dish = useMemo(() => baseDish ? scaleDish(baseDish, servings) : null, [baseDish, servings]);
@@ -222,6 +225,18 @@ export default function DishDetail() {
             );
           })}
         </ul>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <Button disabled={!dish.ingredients.length || !session || addingShopping} onClick={async () => {
+            if (!session) return;
+            setAddingShopping(true);
+            try {
+              await api.addShoppingIngredients(dish.ingredients);
+              toast.show(`Ингредиенты добавлены в список покупок (порций: ${servings}).`, 'success');
+            } catch (error) { toast.show(error instanceof Error ? error.message : 'Не удалось сохранить список покупок', 'error'); }
+            finally { setAddingShopping(false); }
+          }}><ShoppingCart className="size-4" aria-hidden="true" />В список покупок</Button>
+          <Link to="/shopping" className="text-sm font-semibold text-terra-600">Открыть список</Link>
+        </div>
       </Card>
 
       {dish.steps.length > 0 ? (

@@ -7,6 +7,29 @@ import type { CookUsageInput } from './cookingUsage';
  * ========================================================================== */
 
 import { supabase } from './supabase';
+import type { ShoppingItem } from './shoppingList';
+
+export async function fetchShoppingList(): Promise<ShoppingItem[]> {
+  const { data, error } = await supabase.from('shopping_list_items').select('id,name,unit,amount,bought').order('created_at').order('id');
+  if (error) raise('Не удалось загрузить список покупок', error);
+  return (data ?? []).map((item) => ({ ...item, amount: Number(item.amount) }));
+}
+
+export async function addShoppingIngredients(ingredients: { name: string; unit: string; amount: number }[]) {
+  const { error } = await supabase.rpc('add_shopping_ingredients', { p_ingredients: ingredients.map(({ name, unit, amount }) => ({ name, unit, amount })) });
+  if (error) raise('Не удалось добавить ингредиенты', error);
+}
+
+export async function setShoppingItemBought(id: string, bought: boolean) {
+  const { data, error } = await supabase.from('shopping_list_items').update({ bought }).eq('id', id).select('id').single();
+  if (error || !data) raise('Не удалось обновить покупку', error);
+}
+
+export async function deleteShoppingItems(ids: string[]) {
+  if (!ids.length) return;
+  const { error } = await supabase.from('shopping_list_items').delete().in('id', ids);
+  if (error) raise('Не удалось удалить покупки', error);
+}
 import type {
   BackupFile,
   CookResult,

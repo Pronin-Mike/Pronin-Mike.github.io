@@ -438,6 +438,11 @@ type ViewDefinition<Row> = {
 export type Database = {
   public: {
     Tables: {
+      shopping_list_items: TableDefinition<
+        { id: string; user_id: string; name: string; name_key: string; unit: string; amount: number; bought: boolean; created_at: string },
+        { name: string; unit: string; amount: number; user_id?: string; bought?: boolean },
+        { bought?: boolean }
+      >;
       sections: TableDefinition<SectionRow, SectionRow, Partial<SectionRow>>;
       fridge_items: TableDefinition<FridgeItemRow, FridgeItemInsert, FridgeItemUpdate>;
       dishes: TableDefinition<DishRow, DishInsert, DishUpdate>;
@@ -456,6 +461,7 @@ export type Database = {
       dishes_full: ViewDefinition<DishFullRow>;
     };
     Functions: {
+      add_shopping_ingredients: { Args: { p_ingredients: unknown }; Returns: undefined };
       cook_dish: {
         Args: { p_dish_id: string; p_operation_id: string; p_usage?: unknown };
         Returns: unknown;

@@ -14,6 +14,7 @@ import Login from './pages/Login';
 import Recipes from './pages/Recipes';
 import ReceiptScan from './pages/ReceiptScan';
 import Settings from './pages/Settings';
+import ShoppingList from './pages/ShoppingList';
 
 /* ============================================================================
  * App.tsx — провайдеры + роутер.
@@ -64,6 +65,7 @@ export default function App() {
                 <Route path="/" element={<Home />} />
                 <Route path="/recipes" element={<Recipes />} />
                 <Route path="/fridge" element={<Fridge />} />
+                <Route path="/shopping" element={<ShoppingList />} />
                 <Route path="/receipts" element={<ReceiptScan />} />
                 <Route path="/dish/new" element={<DishEdit />} />
                 <Route path="/dish/:dishId/edit" element={<DishEdit />} />
