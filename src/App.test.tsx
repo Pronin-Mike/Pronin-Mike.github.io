@@ -269,6 +269,24 @@ describe('Recipes', () => {
     expect(screen.queryByRole('button', { name: 'Приготовить' })).toBeNull();
   });
 
+  it('пересчитывает доступность по порциям и передаёт количество в рецепт и списание', async () => {
+    render(<App />);
+    await screen.findByText('Омлет с сыром');
+    expect((screen.getByLabelText('Порций') as HTMLInputElement).value).toBe('1');
+    fireEvent.change(screen.getByLabelText('Порций'), { target: { value: '4' } });
+    expect(within(cardByTitle('Омлет с сыром')).getByText('Не хватает ингредиентов')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Порций'), { target: { value: '2' } });
+    fireEvent.click(screen.getByRole('link', { name: 'Открыть рецепт «Омлет с сыром»' }));
+    await screen.findByText('Базовый рецепт рассчитан на 1 порцию');
+    expect((screen.getByLabelText('Порций') as HTMLInputElement).value).toBe('2');
+    fireEvent.click(screen.getByRole('button', { name: 'Приготовить сразу' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Подтвердить списание' }));
+    await waitFor(() => expect(api.cookDish).toHaveBeenCalledWith(OMELETTE.id, expect.any(String), [
+      expect.objectContaining({ name: 'яйца', amount: 6, recipe_amount: 3 }),
+      expect.objectContaining({ name: 'сыр', amount: 100, recipe_amount: 50 })
+    ]));
+  });
+
   it('фильтр доступности оставляет только доступные блюда', async () => {
     render(<App />);
     await screen.findByText('Омлет с сыром');

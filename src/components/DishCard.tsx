@@ -1,6 +1,6 @@
 import DishPhoto from './DishPhoto';
 import { Clock } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import type { Availability, Dish, FridgeItem } from '../lib/types';
 import { fridgeKey } from '../lib/availability';
 import { formatTime, sectionEmoji } from '../lib/format';
@@ -20,7 +20,9 @@ export interface DishCardProps {
 }
 
 export default function DishCard({ dish, availability, fridgeIndex, expiryStatus, mode, sectionTitle }: DishCardProps) {
-  const href = `/${dish.sectionId}/${dish.id}`;
+  const [searchParams] = useSearchParams();
+  const servings = searchParams.get('servings');
+  const href = `/${dish.sectionId}/${dish.id}${servings ? `?servings=${encodeURIComponent(servings)}` : ''}`;
   const expiredNames = dish.ingredients
     .map((ingredient) => fridgeIndex.get(fridgeKey(ingredient.name, ingredient.unit)))
     .filter((item): item is FridgeItem => Boolean(item))

@@ -7,6 +7,8 @@ import { Button, Card, cn, Input, SectionTitle } from '../components/ui';
 import { useCookbook } from '../hooks/useCookbook';
 import { checkDish } from '../lib/availability';
 import { getDishExpiryStatus } from '../lib/dishExpiry';
+import ServingsControl from '../components/ServingsControl';
+import { parseServings, scaleDish } from '../lib/servings';
 
 type AvailabilityFilter = 'all' | 'ready' | 'soon';
 
@@ -17,6 +19,12 @@ export default function Recipes() {
   const [availabilityFilter, setAvailabilityFilter] = useState<AvailabilityFilter>('all');
   const [mode, setModeState] = useState<RecipeCardMode>(() => localStorage.getItem('recipe-card-mode') === '1' ? 1 : 3);
   const sectionId = searchParams.get('section') ?? 'all';
+  const servings = parseServings(searchParams.get('servings'));
+  const setServings = (next: number) => {
+    const params = new URLSearchParams(searchParams);
+    if (next === 1) params.delete('servings'); else params.set('servings', String(next));
+    setSearchParams(params, { replace: true });
+  };
 
   const setSectionId = (next: string) => {
     const params = new URLSearchParams(searchParams);
@@ -28,11 +36,11 @@ export default function Recipes() {
     localStorage.setItem('recipe-card-mode', String(next));
   };
 
-  const decorated = useMemo(() => dishes.map((dish) => ({
+  const decorated = useMemo(() => dishes.map((dish) => scaleDish(dish, servings)).map((dish) => ({
     dish,
     availability: checkDish(dish, fridgeIndex),
     expiryStatus: getDishExpiryStatus(dish, fridgeIndex)
-  })), [dishes, fridgeIndex]);
+  })), [dishes, fridgeIndex, servings]);
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -59,6 +67,7 @@ export default function Recipes() {
       <div className="flex flex-col gap-3">
         <div className="flex min-w-0 flex-col gap-2 lg:flex-row lg:items-center">
           <div className="relative min-w-0 flex-1"><Input value={query} className="pr-10" placeholder="Поиск рецепта" aria-label="Поиск рецепта" onChange={(event) => setQuery(event.target.value)} />{query ? <button type="button" onClick={() => setQuery('')} className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center text-ink-muted" aria-label="Очистить поиск"><X className="size-4" /></button> : null}</div>
+          <ServingsControl value={servings} onChange={setServings} />
           <div className="flex shrink-0 gap-1 rounded-[11px] border border-cream-300 bg-white p-1" aria-label="Режим карточек">
             <button type="button" aria-label="Одна карточка в ряд" aria-pressed={mode === 1} onClick={() => setMode(1)} className={cn('grid size-9 place-items-center rounded-lg', mode === 1 ? 'bg-terra-100 text-terra-700' : 'text-ink-muted')}><List className="size-4" /></button>
             <button type="button" aria-label="Три карточки в ряд" aria-pressed={mode === 3} onClick={() => setMode(3)} className={cn('grid size-9 place-items-center rounded-lg', mode === 3 ? 'bg-terra-100 text-terra-700' : 'text-ink-muted')}><Grid3X3 className="size-4" /></button>

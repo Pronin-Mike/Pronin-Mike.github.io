@@ -1,6 +1,9 @@
 import DishPhoto from '../components/DishPhoto';
 import { useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import ServingsControl from '../components/ServingsControl';
+import { parseServings, scaleDish } from '../lib/servings';
+import { defaultUsage, evaluateUsage, type CookUsageInput } from '../lib/cookingUsage';
 import { ArrowLeft, Clock, Pencil, Play, Trash2 } from 'lucide-react';
 import ConfirmDialog from '../components/ConfirmDialog';
 import CookingMode from '../components/CookingMode';
@@ -26,6 +29,13 @@ export default function DishDetail() {
   const { sections, dishes, fridgeIndex, loading, error, reload, reloadFridge, cook } = useCookbook();
   const toast = useToast();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const servings = parseServings(searchParams.get('servings'));
+  const setServings = (next: number) => {
+    const params = new URLSearchParams(searchParams);
+    if (next === 1) params.delete('servings'); else params.set('servings', String(next));
+    setSearchParams(params, { replace: true });
+  };
 
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [sessionConflictOpen, setSessionConflictOpen] = useState(false);
@@ -34,7 +44,15 @@ export default function DishDetail() {
   const [cookingSession, setCookingSession] = useState<CookingSession | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const dish = useMemo(() => dishes.find((item) => item.id === dishId) ?? null, [dishes, dishId]);
+  const baseDish = useMemo(() => dishes.find((item) => item.id === dishId) ?? null, [dishes, dishId]);
+  const dish = useMemo(() => baseDish ? scaleDish(baseDish, servings) : null, [baseDish, servings]);
+  const cookServings = (id: string, operationId: string, usage?: CookUsageInput[]) => {
+    if (!usage && servings === 1) return cook(id, operationId);
+    const scaledUsage = usage ?? (dish ? evaluateUsage(dish, defaultUsage(dish), fridgeIndex).payload : undefined);
+    return cook(id, operationId, scaledUsage?.map((item) => ({
+      ...item, recipe_amount: baseDish?.ingredients[item.index]?.amount ?? item.recipe_amount
+    })));
+  };
   const availability = useMemo(
     () => (dish ? checkDish(dish, fridgeIndex) : null),
     [dish, fridgeIndex]
@@ -64,7 +82,7 @@ export default function DishDetail() {
     setQuickOperationId(operationId);
     setBusy(true);
     try {
-      const result = await cook(dish.id, operationId);
+      const result = await cookServings(dish.id, operationId);
       if (!result.success) {
         setQuickOperationId(null);
         toast.show(`Не удалось списать: ${missingText(result.missing)}`, 'error');
@@ -96,7 +114,7 @@ export default function DishDetail() {
 
   const backLink = (
     <Link
-      to={`/recipes?section=${dish?.sectionId ?? sectionId}`}
+      to={`/recipes?section=${dish?.sectionId ?? sectionId}${servings > 1 ? `&servings=${servings}` : ''}`}
       className="inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold text-ink-soft transition hover:text-terra-600"
     >
       <ArrowLeft className="size-4" aria-hidden="true" />
@@ -176,6 +194,10 @@ export default function DishDetail() {
       </Card>
 
       <Card>
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          <ServingsControl value={servings} onChange={setServings} />
+          <p className="text-sm text-ink-muted">Базовый рецепт рассчитан на 1 порцию</p>
+        </div>
         <SectionTitle count={availability.total}>
           Ингредиенты · {availability.ready} из {availability.total} есть
         </SectionTitle>
@@ -268,7 +290,7 @@ export default function DishDetail() {
       <ConfirmDialog
         open={quickConfirmOpen}
         title="Приготовить сразу?"
-        description={`Все ингредиенты для «${dish.title}» будут атомарно списаны из холодильника. Повторный сетевой запрос защищён идентификатором операции.`}
+        description={`Все ингредиенты для «${dish.title}» (порций: ${servings}) будут атомарно списаны из холодильника. Повторный сетевой запрос защищён идентификатором операции.`}
         busy={busy}
         actions={[{ label: 'Подтвердить списание', value: 'cook', variant: 'primary' }, { label: 'Отмена', value: 'cancel', variant: 'ghost' }]}
         onResolve={(value) => {
@@ -298,7 +320,7 @@ export default function DishDetail() {
         }}
       />
 
-      {cookingSession ? <CookingMode dish={dish} fridgeIndex={fridgeIndex} initialSession={cookingSession} onCook={cook} onRefresh={reloadFridge} onClose={() => setCookingSession(null)} onCompleted={() => { setCookingSession(null); toast.show('Готовка завершена, продукты списаны.', 'success'); }} onCancelled={() => { setCookingSession(null); toast.show('Готовка отменена. Запасы не изменены.', 'info'); }} /> : null}
+      {cookingSession ? <CookingMode dish={dish} fridgeIndex={fridgeIndex} initialSession={cookingSession} onCook={cookServings} onRefresh={reloadFridge} onClose={() => setCookingSession(null)} onCompleted={() => { setCookingSession(null); toast.show('Готовка завершена, продукты списаны.', 'success'); }} onCancelled={() => { setCookingSession(null); toast.show('Готовка отменена. Запасы не изменены.', 'info'); }} /> : null}
     </div>
   );
 }
