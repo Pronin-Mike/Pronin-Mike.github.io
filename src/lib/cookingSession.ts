@@ -70,8 +70,8 @@ export function parseCookingSession(raw: string | null): CookingSession | null {
 
     return {
       ...value,
-      submittedUsage: Array.isArray(value.submittedUsage) && value.submittedUsage.every(item => item && Number.isInteger(item.index) && Number.isFinite(item.amount) && item.amount >= 0 && typeof item.name === 'string' && typeof item.unit === 'string' && Number.isFinite(item.recipe_amount)) ? value.submittedUsage : undefined,
-      usage: Array.isArray(value.usage) && value.usage.every(item => item && typeof item.amount === 'string' && typeof item.used === 'boolean') ? value.usage : undefined,
+      submittedUsage: Array.isArray(value.submittedUsage) && value.submittedUsage.every(item => item && Number.isInteger(item.index) && Number.isFinite(item.amount) && item.amount >= 0 && typeof item.name === 'string' && typeof item.unit === 'string' && Number.isFinite(item.recipe_amount) && (item.product_id === undefined || typeof item.product_id === 'string')) ? value.submittedUsage : undefined,
+      usage: Array.isArray(value.usage) && value.usage.every(item => item && typeof item.amount === 'string' && typeof item.used === 'boolean' && (item.productId === undefined || typeof item.productId === 'string')) ? value.usage : undefined,
       preparedIngredients: [...new Set(value.preparedIngredients.filter((index) => Number.isInteger(index) && index >= 0))],
       currentStep: Math.max(0, Number(value.currentStep))
     } as CookingSession;

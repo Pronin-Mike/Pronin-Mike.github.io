@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { defaultUsage, evaluateUsage, parseUsageAmount } from './cookingUsage';
 import { indexFridge } from './availability';
 import { dishCost } from './pricing';
-import type { Dish } from './types';
+import type { Dish, FridgeItem } from './types';
 
 const dish: Dish = { id: 'd', title: 'Суп', sectionId: 'lunch', notes: '', steps: [], timeMin: null,
   ingredients: [{ name: 'Курица', amount: 500, unit: 'г', sortOrder: 0 }, { name: 'Вода', amount: 1000, unit: 'мл', sortOrder: 1 }] };
@@ -10,6 +10,29 @@ const fridge = indexFridge([{ id: 'p', name: 'Курица', amount: 1000, unit:
   { id: 'w', name: 'Вода', amount: 2000, unit: 'мл', expiresAt: null, updatedAt: null }]);
 
 describe('actual cooking usage', () => {
+  it('requires an explicit variant, prices it and retains the selection in the payload', () => {
+    const recipe = { ...dish, ingredients: [{ ...dish.ingredients[0], name: 'Фарш мясной', amount: 100 }] };
+    const products: FridgeItem[] = [
+      { id: 'pork', name: 'Свинина фарш', amount: 300, unit: 'г', expiresAt: null, updatedAt: null, totalCost: 150, pricedAmount: 300 },
+      { id: 'chicken', name: 'Фарш куриный', amount: 200, unit: 'г', expiresAt: null, updatedAt: null, totalCost: 60, pricedAmount: 200 }
+    ];
+    const usage = defaultUsage(recipe);
+    expect(evaluateUsage(recipe, usage, indexFridge(products), products).errors[0]).toContain('Выберите');
+    usage[0].productId = 'chicken';
+    const actual = evaluateUsage(recipe, usage, indexFridge(products), products);
+    expect(actual).toMatchObject({ valid: true, cost: { knownCost: 30, status: 'exact' } });
+    expect(actual.payload[0]).toMatchObject({ product_id: 'chicken', name: 'Фарш мясной', amount: 100 });
+    usage[0].productId = 'missing';
+    expect(evaluateUsage(recipe, usage, indexFridge(products), products).valid).toBe(false);
+    usage[0].used = false;
+    expect(evaluateUsage(recipe, usage, indexFridge(products), products).valid).toBe(true);
+  });
+
+  it('aggregates consumption of a selected product across recipe rows', () => {
+    const recipe = { ...dish, ingredients: [dish.ingredients[0], { ...dish.ingredients[0], amount: 600 }] };
+    const products = [...fridge.values()];
+    expect(evaluateUsage(recipe, defaultUsage(recipe), fridge, products).valid).toBe(false);
+  });
   it.each([300, 500, 700])('uses actual %s without changing recipe', amount => {
     const usage = defaultUsage(dish); usage[0].amount = String(amount); usage[1].used = false;
     const result = evaluateUsage(dish, usage, fridge);

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronLeft, ChevronRight, MoreHorizontal, X } from 'lucide-react';
 import ConfirmDialog from './ConfirmDialog';
+import CookingProductSelect from './CookingProductSelect';
 import { Button, Card, IconButton, Input, cn } from './ui';
 import Modal from './Modal';
 import { defaultUsage, evaluateUsage, type CookUsageInput } from '../lib/cookingUsage';
@@ -17,6 +18,7 @@ import { acquirePageScrollLock } from '../lib/scrollLock';
 interface CookingModeProps {
   dish: Dish;
   fridgeIndex: Map<string, FridgeItem>;
+  fridge?: FridgeItem[];
   initialSession: CookingSession;
   onClose: () => void;
   onCancelled: () => void;
@@ -25,7 +27,7 @@ interface CookingModeProps {
   onRefresh?: () => Promise<void>;
 }
 
-export default function CookingMode({ dish, fridgeIndex, initialSession, onClose, onCancelled, onCook, onCompleted, onRefresh }: CookingModeProps) {
+export default function CookingMode({ dish, fridgeIndex, fridge, initialSession, onClose, onCancelled, onCook, onCompleted, onRefresh }: CookingModeProps) {
   const [session, setSession] = useState(initialSession);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -34,8 +36,8 @@ export default function CookingMode({ dish, fridgeIndex, initialSession, onClose
   const inFlight = useRef(false);
   const [emptyConfirm, setEmptyConfirm] = useState(false);
   const usage = session.usage?.length === dish.ingredients.length ? session.usage : defaultUsage(dish);
-  const actual = evaluateUsage(dish, usage, fridgeIndex);
-  const actualCost = actual.count ? dishCost(actual.actualDish, fridgeIndex) : { knownCost: 0, status: 'exact' as const };
+  const actual = evaluateUsage(dish, usage, fridgeIndex, fridge);
+  const actualCost = actual.count ? actual.cost : { knownCost: 0, status: 'exact' as const };
   const editUsage = (index: number, patch: Partial<(typeof usage)[number]>) => {
     if (session.operationId || busy) return;
     update({ usage: usage.map((item, i) => i === index ? { ...item, ...patch } : item) });
@@ -155,10 +157,11 @@ export default function CookingMode({ dish, fridgeIndex, initialSession, onClose
           <Button variant="ghost" disabled={busy || !!session.operationId} onClick={() => update({ usage: defaultUsage(dish) })}>Восстановить количество по рецепту</Button>
           <div className="flex gap-2"><Button variant="ghost" disabled={busy} onClick={() => update({ phase: dish.steps.length ? 'steps' : 'prep' })}>К шагам</Button><Button className="min-w-0 flex-1" disabled={busy || (!canWriteOff && !session.operationId)} onClick={() => actual.count || session.operationId ? void finish() : setEmptyConfirm(true)}>{busy ? 'Списываем…' : 'Завершить приготовление'}</Button></div>
         </div>}>
-          <p className="text-sm text-ink-soft">Укажите, сколько ингредиентов вы использовали при приготовлении блюда</p>
+          <p className="text-sm text-ink-soft">Выберите продукты из холодильника и укажите, сколько использовали.</p>
           <div className="mt-4 grid gap-3">{ingredientRows.map(({ ingredient, index, product }) => <div key={index} className={cn('min-w-0 rounded-xl border border-cream-300 p-3', !usage[index].used && 'bg-cream-200 text-ink-muted')}>
             <label className="flex items-start gap-3 font-bold"><input type="checkbox" className="mt-1 size-5 shrink-0 accent-terra-500" disabled={busy || !!session.operationId} checked={usage[index].used} onChange={event => editUsage(index, { used: event.target.checked })} /><span className="min-w-0 break-words">{ingredient.name}</span></label>
-            <p className="my-2 text-xs text-ink-muted">По рецепту: {formatAmount(ingredient.amount)} {ingredient.unit} · Доступно: {formatAmount(product?.amount ?? 0)} {ingredient.unit}</p>
+            {fridge ? <CookingProductSelect ingredient={ingredient} usage={usage[index]} fridge={fridge} disabled={!usage[index].used || busy || !!session.operationId} onChange={productId => editUsage(index, { productId })} /> : null}
+            <p className="my-2 text-xs text-ink-muted">По рецепту: {formatAmount(ingredient.amount)} {ingredient.unit} · Доступно{fridge ? ' в выбранной позиции' : ''}: {formatAmount((fridge ? actual.selected[index] : product)?.amount ?? 0)} {ingredient.unit}</p>
             <label className="flex items-center gap-2 text-sm"><span className="sr-only">Фактически: {ingredient.name}</span><Input aria-label={"Фактически: "+ingredient.name} inputMode="decimal" className="min-w-0 flex-1" disabled={!usage[index].used || busy || !!session.operationId} value={usage[index].used ? usage[index].amount : '0'} aria-invalid={!!actual.errors[index]} aria-describedby={actual.errors[index] ? 'usage-error-'+index : undefined} onChange={event => editUsage(index, { amount: event.target.value })} /><span>{ingredient.unit}</span></label>
             {actual.errors[index] ? <p id={'usage-error-'+index} role="alert" className="mt-2 text-sm text-berry-700">{actual.errors[index]}</p> : null}
           </div>)}</div>

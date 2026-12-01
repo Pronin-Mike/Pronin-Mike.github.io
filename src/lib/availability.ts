@@ -18,6 +18,10 @@ import type {
 } from './types';
 import { isUnit } from './types';
 import { getExpiryStatus } from './shelfLife';
+import ingredientGroups from './ingredientGroups.json';
+
+const ingredientAliases = new Map(Object.entries(ingredientGroups).flatMap(([group, names]) =>
+  [group, ...names].map(name => [name, group] as const)));
 
 /** Погрешность сравнения дробных количеств. */
 const EPS = 1e-9;
@@ -31,22 +35,17 @@ export function normalizeName(name: string): string {
   return name.trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
-/** Только явные соответствия: части слова и другие виды продукта не совпадают. */
+/** Известные варианты названий и группы по полным словам (без нечёткого поиска). */
 export function ingredientNameKey(name: string): string {
   const key = normalizeName(name).replace(/ё/g, 'е');
-  switch (key) {
-    case 'лук':
-    case 'лук репчатый':
-    case 'репчатый лук':
-      return 'лук';
-    case 'свинина':
-    case 'свинина мякоть':
-    case 'свинина (мякоть)':
-    case 'мякоть свинины':
-      return 'свинина';
-    default:
-      return key;
-  }
+  const alias = ingredientAliases.get(key);
+  if (alias) return alias;
+  const words = key.split(/[\s(),-]+/);
+  if (words.includes('фарш')) return 'фарш';
+  if (words.some(word => ['свинина', 'свиной', 'свиная', 'свиные', 'свиное'].includes(word))) return 'свинина';
+  if (words.some(word => ['картофель', 'картошка'].includes(word))) return 'картофель';
+  if (words.some(word => ['минтай', 'минтая', 'ментай', 'ментая'].includes(word))) return 'минтай';
+  return key;
 }
 
 /** Ключ позиции холодильника: название + единица измерения. */

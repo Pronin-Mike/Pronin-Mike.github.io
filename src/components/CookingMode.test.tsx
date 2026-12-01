@@ -22,6 +22,21 @@ const submit = () => fireEvent.click(screen.getByRole('button', { name: 'Зав�
 describe('cooking actual quantities UI', () => {
   beforeEach(() => localStorage.clear());
   afterEach(cleanup);
+  it('requires a stock choice, persists it and sends the selected product ID', async () => {
+    const recipe = { ...dish, ingredients: [{ ...dish.ingredients[0], name: 'Свинина', amount: 200 }] };
+    const products = [
+      { id: 'meat', name: 'Свинина мякоть', amount: 500, unit: 'г' as const, expiresAt: null, updatedAt: null },
+      { id: 'ribs', name: 'Свинина ребра', amount: 600, unit: 'г' as const, expiresAt: null, updatedAt: null }
+    ];
+    const onCook = vi.fn().mockResolvedValue({ success: true, missing: [], cost: 0 });
+    render(<CookingMode dish={recipe} fridge={products} fridgeIndex={indexFridge(products)} initialSession={{ ...createCookingSession(recipe), phase: 'confirm' }}
+      onCook={onCook} onClose={vi.fn()} onCancelled={vi.fn()} onCompleted={vi.fn()} />);
+    expect((screen.getByRole('button', { name: 'Завершить приготовление' }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(screen.getByRole('combobox', { name: 'Из холодильника: Свинина' }), { target: { value: 'ribs' } });
+    expect(loadCookingSession()?.usage?.[0].productId).toBe('ribs');
+    submit();
+    await waitFor(() => expect(onCook).toHaveBeenCalledWith('d', expect.any(String), [expect.objectContaining({ product_id: 'ribs', amount: 200 })]));
+  });
   it('edits, excludes, reenables last value, resets, and persists across back/reload', async () => {
     setup();
     fireEvent.change(input(), { target: { value: '300' } });

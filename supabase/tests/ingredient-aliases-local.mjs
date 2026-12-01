@@ -21,7 +21,9 @@ const setup = read('receipt-bootstrap.sql') + scaffold
   + read('../migrations/20261128093844_cooking_usage_index_guard.sql');
 const input = (process.argv.includes('--existing') ? '' : setup)
   + read('../migrations/20261201134951_ingredient_name_aliases.sql')
+  + read('../migrations/20261201140601_cooking_product_selection.sql')
   + read('ingredient-name-aliases.sql')
+  + read('cooking-product-selection.sql')
   + read('cooking-usage.sql') + read('cooking-write-failure.sql');
 const result = spawnSync('docker', ['exec','-i','codex-ingredient-aliases-postgres','psql','-U','postgres','-v','ON_ERROR_STOP=1'], { input, encoding: 'utf8' });
 process.stdout.write(result.stdout ?? '');

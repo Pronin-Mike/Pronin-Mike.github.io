@@ -1,9 +1,11 @@
 import DishPhoto from '../components/DishPhoto';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import ServingsControl from '../components/ServingsControl';
 import { parseServings, scaleDish } from '../lib/servings';
-import { defaultUsage, evaluateUsage, type CookUsageInput } from '../lib/cookingUsage';
+import { defaultUsage, evaluateUsage, type CookingUsage, type CookUsageInput } from '../lib/cookingUsage';
+import CookingProductSelect from '../components/CookingProductSelect';
+import Modal from '../components/Modal';
 import { ArrowLeft, Clock, Pencil, Play, ShoppingCart, Trash2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import ConfirmDialog from '../components/ConfirmDialog';
@@ -27,13 +29,14 @@ import { clearCookingSession, createCookingSession, loadCookingSession, reconcil
 
 export default function DishDetail() {
   const { sectionId = '', dishId = '' } = useParams<{ sectionId: string; dishId: string }>();
-  const { sections, dishes, fridgeIndex, loading, error, reload, reloadFridge, cook } = useCookbook();
+  const { sections, dishes, fridge, fridgeIndex, loading, error, reload, reloadFridge, cook } = useCookbook();
   const toast = useToast();
   const { session } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const servings = parseServings(searchParams.get('servings'));
   const setServings = (next: number) => {
+    if (quickOperationId) return;
     const params = new URLSearchParams(searchParams);
     if (next === 1) params.delete('servings'); else params.set('servings', String(next));
     setSearchParams(params, { replace: true });
@@ -43,12 +46,17 @@ export default function DishDetail() {
   const [sessionConflictOpen, setSessionConflictOpen] = useState(false);
   const [quickConfirmOpen, setQuickConfirmOpen] = useState(false);
   const [quickOperationId, setQuickOperationId] = useState<string | null>(null);
+  const [quickUsage, setQuickUsage] = useState<CookingUsage[]>([]);
+  const [quickSubmitted, setQuickSubmitted] = useState<CookUsageInput[] | null>(null);
+  const quickInFlight = useRef(false);
   const [cookingSession, setCookingSession] = useState<CookingSession | null>(null);
   const [busy, setBusy] = useState(false);
   const [addingShopping, setAddingShopping] = useState(false);
 
   const baseDish = useMemo(() => dishes.find((item) => item.id === dishId) ?? null, [dishes, dishId]);
   const dish = useMemo(() => baseDish ? scaleDish(baseDish, servings) : null, [baseDish, servings]);
+  const quickValues = dish ? defaultUsage(dish).map((item, index) => ({ ...item, productId: quickUsage[index]?.productId })) : [];
+  const quickActual = dish ? evaluateUsage(dish, quickValues, fridgeIndex, fridge) : null;
   const cookServings = (id: string, operationId: string, usage?: CookUsageInput[]) => {
     if (!usage && servings === 1) return cook(id, operationId);
     const scaledUsage = usage ?? (dish ? evaluateUsage(dish, defaultUsage(dish), fridgeIndex).payload : undefined);
@@ -80,22 +88,30 @@ export default function DishDetail() {
   };
 
   const handleQuickCook = async () => {
-    if (!dish) return;
+    if (!dish || quickInFlight.current) return;
+    const submitted = quickSubmitted ?? quickActual?.payload;
+    if (!submitted || (!quickActual?.valid && !quickSubmitted)) return;
+    quickInFlight.current = true;
     const operationId = quickOperationId ?? crypto.randomUUID();
     setQuickOperationId(operationId);
     setBusy(true);
     try {
-      const result = await cookServings(dish.id, operationId);
+      setQuickSubmitted(submitted);
+      const result = await cookServings(dish.id, operationId, submitted);
       if (!result.success) {
         setQuickOperationId(null);
-        toast.show(`Не удалось списать: ${missingText(result.missing)}`, 'error');
+        setQuickSubmitted(null);
+        toast.show(result.message ?? `Не удалось списать: ${missingText(result.missing)}`, 'error');
         return;
       }
       setQuickOperationId(null);
+      setQuickSubmitted(null);
+      setQuickConfirmOpen(false);
       toast.show(`«${dish.title}» приготовлено. Списано на ${result.costComplete ? '' : '≈ '}${(result.cost ?? 0).toFixed(2)} ₽.`, 'success');
     } catch (caught) {
       toast.show(caught instanceof Error ? `${caught.message}. Повтор использует тот же идентификатор операции.` : 'Не удалось подтвердить списание', 'error');
     } finally {
+      quickInFlight.current = false;
       setBusy(false);
     }
   };
@@ -302,17 +318,17 @@ export default function DishDetail() {
         }}
       />
 
-      <ConfirmDialog
-        open={quickConfirmOpen}
-        title="Приготовить сразу?"
-        description={`Все ингредиенты для «${dish.title}» (порций: ${servings}) будут атомарно списаны из холодильника. Повторный сетевой запрос защищён идентификатором операции.`}
-        busy={busy}
-        actions={[{ label: 'Подтвердить списание', value: 'cook', variant: 'primary' }, { label: 'Отмена', value: 'cancel', variant: 'ghost' }]}
-        onResolve={(value) => {
-          setQuickConfirmOpen(false);
-          if (value === 'cook') void handleQuickCook();
-        }}
-      />
+      <Modal open={quickConfirmOpen} title="Приготовить сразу?" onClose={() => { if (!busy) setQuickConfirmOpen(false); }}
+        footer={<><Button disabled={busy || (!quickActual?.valid && !quickSubmitted)} onClick={() => void handleQuickCook()}>Подтвердить списание</Button><Button variant="ghost" disabled={busy} onClick={() => setQuickConfirmOpen(false)}>Отмена</Button></>}>
+        <p className="text-sm text-ink-soft">Выберите, какие продукты использовали для «{dish.title}». Порций: {servings}.</p>
+        {dish.ingredients.map((ingredient, index) => <div key={index} className="mt-3 rounded-xl border border-cream-300 p-3">
+          <p className="font-semibold">{ingredient.name} · {ingredient.amount} {ingredient.unit}</p>
+          <CookingProductSelect ingredient={ingredient} usage={quickValues[index]} fridge={fridge} disabled={busy || !!quickOperationId}
+            onChange={productId => setQuickUsage(quickValues.map((item, i) => i === index ? { ...item, productId } : item))} />
+          {quickActual?.errors[index] ? <p role="alert" className="text-sm text-berry-700">{quickActual.errors[index]}</p> : null}
+        </div>)}
+        <p className="mt-3 text-sm">Стоимость выбранных продуктов: {quickActual?.valid ? formatCost(quickActual.cost) : 'Н/Д'}</p>
+      </Modal>
 
       <ConfirmDialog
         open={sessionConflictOpen}
@@ -335,7 +351,7 @@ export default function DishDetail() {
         }}
       />
 
-      {cookingSession ? <CookingMode dish={dish} fridgeIndex={fridgeIndex} initialSession={cookingSession} onCook={cookServings} onRefresh={reloadFridge} onClose={() => setCookingSession(null)} onCompleted={() => { setCookingSession(null); toast.show('Готовка завершена, продукты списаны.', 'success'); }} onCancelled={() => { setCookingSession(null); toast.show('Готовка отменена. Запасы не изменены.', 'info'); }} /> : null}
+      {cookingSession ? <CookingMode dish={dish} fridge={fridge} fridgeIndex={fridgeIndex} initialSession={cookingSession} onCook={cookServings} onRefresh={reloadFridge} onClose={() => setCookingSession(null)} onCompleted={() => { setCookingSession(null); toast.show('Готовка завершена, продукты списаны.', 'success'); }} onCancelled={() => { setCookingSession(null); toast.show('Готовка отменена. Запасы не изменены.', 'info'); }} /> : null}
     </div>
   );
 }

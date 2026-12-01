@@ -380,8 +380,30 @@ describe('Recipes', () => {
     fireEvent.click(quick);
     const dialog = await screen.findByRole('dialog', { name: 'Приготовить сразу?' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Подтвердить списание' }));
-    await waitFor(() => expect(api.cookDish).toHaveBeenCalledWith('d-omlet', expect.any(String)));
+    await waitFor(() => expect(api.cookDish).toHaveBeenCalledWith('d-omlet', expect.any(String), [
+      expect.objectContaining({ product_id: 'p1', amount: 3 }),
+      expect.objectContaining({ product_id: 'p2', amount: 50 })
+    ]));
   });
+
+  it('показывает общий продукт и требует выбрать конкретный фарш перед быстрым списанием', async () => {
+    const recipe = { ...OMELETTE, title: 'Котлеты', ingredients: [{ name: 'Фарш мясной', amount: 140, unit: 'г' as const, sortOrder: 0 }] };
+    vi.mocked(api.fetchDishes).mockResolvedValue([recipe]);
+    fridge = [
+      { id: 'pork', name: 'Свинина фарш', amount: 1960, unit: 'г', updatedAt: null, expiresAt: null },
+      { id: 'chicken', name: 'Фарш куриный', amount: 1715, unit: 'г', updatedAt: null, expiresAt: null }
+    ];
+    render(<App />);
+    fireEvent.click(await screen.findByRole('link', { name: 'Открыть рецепт «Котлеты»' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Приготовить сразу' }));
+    const confirm = screen.getByRole('button', { name: 'Подтвердить списание' }) as HTMLButtonElement;
+    expect(confirm.disabled).toBe(true);
+    fireEvent.change(screen.getByRole('combobox', { name: 'Из холодильника: Фарш мясной' }), { target: { value: 'pork' } });
+    expect(confirm.disabled).toBe(false);
+    fireEvent.click(confirm);
+    await waitFor(() => expect(api.cookDish).toHaveBeenCalledWith(recipe.id, expect.any(String), [expect.objectContaining({ product_id: 'pork', amount: 140 })]));
+  });
+
 });
 
 describe('Главная', () => {

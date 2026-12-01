@@ -672,6 +672,8 @@ export async function cookDish(dishId: string, operationId: string, usage?: Cook
     if (/^(?:[A-Z0-9]{5}|PGRST[0-9]+)$/.test(error.code ?? '')) {
       return { success: false, missing: [], message: error.message === 'Recipe changed'
         ? 'Рецепт изменился. Сверните готовку, обновите страницу и откройте сохранённую сессию.'
+        : error.message === 'Product selection required' || error.message === 'Invalid selected product'
+        ? 'Выберите подходящий продукт из холодильника для каждого ингредиента. Если остатки изменились, обновите страницу.'
         : 'Сервер отклонил приготовление. Проверьте данные и доступ к рецепту, затем повторите попытку.' };
     }
     throw new Error('Не удалось получить ответ сервера. Проверьте соединение и повторите запрос.');
