@@ -149,6 +149,8 @@ beforeEach(() => {
   // HashRouter читает window.location, а он живёт между тестами одного файла
   window.history.replaceState(null, '', '#/recipes');
   localStorage.clear();
+  sessionStorage.clear();
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
 
   fridge = [
     { id: 'p1', name: 'яйца', amount: 10, unit: 'шт', updatedAt: null, expiresAt: null },
@@ -1036,3 +1038,25 @@ describe('Сроки годности', () => {
     await waitFor(() => expect(api.wasteProduct).toHaveBeenCalledWith('p1', 300));
   });
 });
+
+it('restores recipe filters and scroll after opening a recipe and returning', async () => {
+  render(<App />);
+  await screen.findByText('Омлет с сыром');
+  fireEvent.change(screen.getByRole('textbox', { name: 'Поиск рецепта' }), { target: { value: 'Омлет' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Можно приготовить' }));
+  const listHash = window.location.hash;
+  Object.defineProperty(window, 'scrollY', { configurable: true, value: 850 });
+  fireEvent.scroll(window);
+  fireEvent.click(screen.getByRole('link', { name: 'Открыть рецепт «Омлет с сыром»' }));
+  await screen.findByRole('heading', { name: 'Омлет с сыром' });
+  vi.mocked(window.scrollTo).mockClear();
+  Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 });
+  fireEvent.click(screen.getByRole('link', { name: 'К рецептам' }));
+  await screen.findByRole('link', { name: 'Открыть рецепт «Омлет с сыром»' });
+  expect(window.location.hash).toBe(listHash);
+  expect((screen.getByRole('textbox', { name: 'Поиск рецепта' }) as HTMLInputElement).value).toBe('Омлет');
+  expect(screen.queryByText('Борщ')).toBeNull();
+  expect(window.scrollTo).toHaveBeenLastCalledWith(0, 850);
+  Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 });
+});
+

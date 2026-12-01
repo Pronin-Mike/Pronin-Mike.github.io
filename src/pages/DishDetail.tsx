@@ -1,6 +1,6 @@
 import DishPhoto from '../components/DishPhoto';
 import { useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import ServingsControl from '../components/ServingsControl';
 import { parseServings, scaleDish } from '../lib/servings';
 import { defaultUsage, evaluateUsage, type CookingUsage, type CookUsageInput } from '../lib/cookingUsage';
@@ -33,13 +33,14 @@ export default function DishDetail() {
   const toast = useToast();
   const { session } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const servings = parseServings(searchParams.get('servings'));
   const setServings = (next: number) => {
     if (quickOperationId) return;
     const params = new URLSearchParams(searchParams);
     if (next === 1) params.delete('servings'); else params.set('servings', String(next));
-    setSearchParams(params, { replace: true });
+    setSearchParams(params, { replace: true, state: location.state });
   };
 
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
@@ -133,7 +134,7 @@ export default function DishDetail() {
 
   const backLink = (
     <Link
-      to={`/recipes?section=${dish?.sectionId ?? sectionId}${servings > 1 ? `&servings=${servings}` : ''}`}
+      to={typeof location.state?.recipesReturnTo === 'string' && /^\/recipes(?:\?|$)/.test(location.state.recipesReturnTo) ? location.state.recipesReturnTo : `/recipes?section=${dish?.sectionId ?? sectionId}${servings > 1 ? `&servings=${servings}` : ''}`}
       className="inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold text-ink-soft transition hover:text-terra-600"
     >
       <ArrowLeft className="size-4" aria-hidden="true" />

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Grid3X3, List, Plus, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import DishCard, { type RecipeCardMode } from '../components/DishCard';
@@ -15,8 +15,25 @@ type AvailabilityFilter = 'all' | 'ready' | 'soon';
 export default function Recipes() {
   const { sections, dishes, fridge, fridgeIndex, loading, error, reload } = useCookbook();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [query, setQuery] = useState('');
-  const [availabilityFilter, setAvailabilityFilter] = useState<AvailabilityFilter>('all');
+  const query = searchParams.get('q') ?? '';
+  const availabilityFilter: AvailabilityFilter = searchParams.get('availability') === 'ready' ? 'ready' : searchParams.get('availability') === 'soon' ? 'soon' : 'all';
+  const setFilter = (key: string, value: string) => {
+    const params = new URLSearchParams(searchParams);
+    if (value) params.set(key, value); else params.delete(key);
+    setSearchParams(params, { replace: true });
+  };
+  const setQuery = (value: string) => setFilter('q', value);
+  const setAvailabilityFilter = (value: AvailabilityFilter) => setFilter('availability', value === 'all' ? '' : value);
+  const scrollKey = `recipes-scroll:${searchParams.toString()}`;
+  useLayoutEffect(() => {
+    if (!loading) window.scrollTo(0, Number(sessionStorage.getItem(scrollKey)) || 0);
+  }, [loading, scrollKey]);
+  useEffect(() => {
+    if (loading) return;
+    const save = () => sessionStorage.setItem(scrollKey, String(window.scrollY));
+    window.addEventListener('scroll', save, { passive: true });
+    return () => window.removeEventListener('scroll', save);
+  }, [loading, scrollKey]);
   const [mode, setModeState] = useState<RecipeCardMode>(() => localStorage.getItem('recipe-card-mode') === '1' ? 1 : 3);
   const sectionId = searchParams.get('section') ?? 'all';
   const servings = parseServings(searchParams.get('servings'));

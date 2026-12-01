@@ -1,6 +1,6 @@
 import DishPhoto from './DishPhoto';
 import { Clock } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import type { Availability, Dish, FridgeItem } from '../lib/types';
 import { fridgeKey } from '../lib/availability';
 import { formatTime, sectionEmoji } from '../lib/format';
@@ -21,6 +21,7 @@ export interface DishCardProps {
 
 export default function DishCard({ dish, availability, fridgeIndex, expiryStatus, mode, sectionTitle }: DishCardProps) {
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const servings = searchParams.get('servings');
   const href = `/${dish.sectionId}/${dish.id}${servings ? `?servings=${encodeURIComponent(servings)}` : ''}`;
   const expiredNames = dish.ingredients
@@ -37,6 +38,7 @@ export default function DishCard({ dish, availability, fridgeIndex, expiryStatus
     <article className={cn('group relative overflow-hidden rounded-2xl border border-cream-300 bg-white shadow-soft transition hover:-translate-y-0.5 hover:border-terra-200 hover:shadow-lift', mode === 1 ? 'grid grid-cols-[110px_1fr] sm:grid-cols-[minmax(150px,240px)_1fr]' : 'flex h-full flex-col')}>
       <Link
         to={href}
+        state={location.pathname === '/recipes' ? { recipesReturnTo: `${location.pathname}${location.search}` } : undefined}
         aria-label={`Открыть рецепт «${dish.title}»`}
         className="absolute inset-0 z-10 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terra-500 focus-visible:ring-inset"
       />
