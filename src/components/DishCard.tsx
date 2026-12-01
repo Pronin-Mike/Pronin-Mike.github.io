@@ -1,3 +1,4 @@
+import CaloriesBadge from './CaloriesBadge';
 import DishPhoto from './DishPhoto';
 import { Clock } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
@@ -55,6 +56,7 @@ export default function DishCard({ dish, availability, fridgeIndex, expiryStatus
         {!availability.available && !expired ? <p className="mt-2 line-clamp-1 text-xs text-ink-muted">Не хватает: {availability.missingText}</p> : null}
         {expired ? <p className="mt-2 line-clamp-1 text-xs text-berry-700">Просрочено: {[...new Set(expiredNames)].join(', ')}</p> : null}
         <div className="mt-auto flex items-center justify-between gap-3 pt-4">
+          <CaloriesBadge calories={dish.calories} />
           <span className="truncate text-xs font-bold text-ink-muted">{sectionEmoji(dish.sectionId)} {sectionTitle ?? dish.sectionId}</span>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import CaloriesBadge from '../components/CaloriesBadge';
 import DishPhoto from '../components/DishPhoto';
 import { useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -207,6 +208,7 @@ export default function DishDetail() {
                   ? '✅ Всё есть'
                   : `🛒 Не хватает: ${availability.missingText}`}
               </Badge>
+              <CaloriesBadge calories={dish.calories} />
               {cost ? <Badge tone="neutral">Стоимость: {formatCost(cost)}</Badge> : null}
             </div>
           </div>

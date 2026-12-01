@@ -125,3 +125,10 @@ export function formatStockUnitCost(item: FridgeItem): string {
   const prefix = pricedAmount + EPS >= item.amount ? '' : '~';
   return `${prefix}${formatMoney(totalCost / pricedAmount * multiplier)}/${suffix}`;
 }
+
+export function productTotalCost(cost: string, amount: string, unit: FridgeItem['unit'], priceMode: 'total' | 'kg' = 'total'): number | null {
+  if (cost.trim() === '') return null;
+  const price = Number(cost.replace(',', '.'));
+  if (!Number.isFinite(price) || price < 0 || priceMode !== 'kg' || unit !== 'г') return price;
+  return roundMoney(price * Number(amount.replace(',', '.')) / 1000);
+}

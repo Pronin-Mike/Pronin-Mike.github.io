@@ -165,6 +165,7 @@ function toDish(row: DishRow, ingredients: DishIngredient[]): Dish {
     id: row.id,
     title: row.title,
     sectionId: row.section_id,
+    calories: typeof row.calories === 'number' ? row.calories : null,
     timeMin: typeof row.time_min === 'number' ? row.time_min : null,
     steps: Array.isArray(row.steps) ? row.steps.filter((step) => typeof step === 'string') : [],
     notes: row.notes ?? '',
@@ -178,6 +179,7 @@ function toDishFromFull(row: DishFullRow): Dish {
     id: row.id,
     title: row.title,
     sectionId: row.section_id,
+    calories: typeof row.calories === 'number' ? row.calories : null,
     timeMin: typeof row.time_min === 'number' ? row.time_min : null,
     steps: Array.isArray(row.steps) ? row.steps.filter((step) => typeof step === 'string') : [],
     notes: row.notes ?? '',
@@ -590,6 +592,7 @@ function toDishPayload(input: DishInput): DishInsert {
     ...(input.imagePath !== undefined ? { image_path: input.imagePath } : {}),
     title: input.title.trim(),
     section_id: input.sectionId,
+    ...(input.calories !== undefined ? { calories: input.calories } : {}),
     time_min: input.timeMin,
     steps: input.steps.map((step) => step.trim()).filter(Boolean),
     notes: input.notes.trim() ? input.notes.trim() : null
@@ -759,6 +762,7 @@ export async function importBackup(
     restoredDishes.push({
       title,
       section_id: row.section_id,
+      calories: typeof row.calories === 'number' ? row.calories : null,
       time_min: typeof row.time_min === 'number' && Number.isInteger(row.time_min) ? row.time_min : null,
       steps: Array.isArray(row.steps) ? row.steps.filter((step) => typeof step === 'string') : [],
       notes: typeof row.notes === 'string' ? row.notes : '',

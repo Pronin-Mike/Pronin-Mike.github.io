@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type Ref } from 'react';
 import type { Unit } from '../lib/types';
+import { formatMoney, productTotalCost } from '../lib/pricing';
 import { Field, Input, Select } from './ui';
 import IngredientNameInput from './IngredientNameInput';
 import type { IngredientSuggestion } from '../lib/suggestions';
@@ -10,6 +11,7 @@ export interface ProductFormState {
   unit: Unit;
   expiresAt: string;
   cost: string;
+  priceMode?: 'total' | 'kg';
 }
 
 export interface ProductFormProps {
@@ -42,6 +44,32 @@ export default function ProductForm({
   onSubmit
 }: ProductFormProps) {
   const edit = mode === 'edit';
+  const perKg = value.unit === 'г' && value.priceMode === 'kg';
+  const total = productTotalCost(value.cost, value.amount, value.unit, value.priceMode);
+  const priceFields = (
+    <div className="grid gap-3">
+      {value.unit === 'г' ? <Field label="Как указать цену" htmlFor={id + '-price-mode'}>
+        <Select id={id + '-price-mode'} value={perKg ? 'kg' : 'total'} onChange={(event) => {
+          const priceMode = event.target.value as 'total' | 'kg';
+          const amount = Number(value.amount.replace(',', '.'));
+          const price = Number(value.cost.replace(',', '.'));
+          const cost = value.cost.trim() && Number.isFinite(price) && amount > 0 && Number.isFinite(amount)
+            ? String(Number((priceMode === 'kg' ? price * 1000 / amount : price * amount / 1000).toFixed(4)))
+            : '';
+          onChange({ ...value, priceMode, cost });
+        }}>
+          <option value="total">Цена за продукт (всё количество)</option>
+          <option value="kg">Цена за килограмм</option>
+        </Select>
+      </Field> : null}
+      <Field label={perKg ? 'Цена за кг, ₽' : edit ? 'Стоимость остатка, ₽' : 'Общая стоимость покупки, ₽'} htmlFor={id + '-cost'}
+        hint={edit ? 'Пустое поле сохраняет текущую оценку' : perKg ? 'Укажите стоимость одного килограмма' : 'Стоимость всего указанного количества'}>
+        <Input id={id + '-cost'} value={value.cost} inputMode="decimal" placeholder="Необязательно" autoComplete="off" onChange={(event) => onChange({ ...value, cost: event.target.value })} />
+      </Field>
+      {perKg && total !== null && Number.isFinite(total) && total >= 0 && Number(value.amount.replace(',', '.')) > 0
+        ? <p className="text-sm font-semibold text-terra-700">За {value.amount} г: {formatMoney(total)}</p> : null}
+    </div>
+  );
   const [advancedOpen, setAdvancedOpen] = useState(false);
 
   return (
@@ -80,7 +108,7 @@ export default function ProductForm({
         <Select
           id={`${id}-unit`}
           value={value.unit}
-          onChange={(event) => onChange({ ...value, unit: event.target.value as Unit })}
+          onChange={(event) => onChange({ ...value, unit: event.target.value as Unit, priceMode: 'total', cost: perKg ? '' : value.cost })}
         >
           <option value="г">г</option>
           <option value="мл">мл</option>
@@ -94,9 +122,7 @@ export default function ProductForm({
             <Input id={`${id}-expires`} ref={dateInputRef} type="date" value={value.expiresAt} onChange={(event) => onDateChange(event.target.value)} />
           </Field>
           <div className="mt-4">
-            <Field label="Стоимость остатка, ₽" htmlFor={`${id}-cost`} hint="Пустое поле сохраняет текущую оценку">
-              <Input id={`${id}-cost`} value={value.cost} inputMode="decimal" placeholder="Необязательно" autoComplete="off" onChange={(event) => onChange({ ...value, cost: event.target.value })} />
-            </Field>
+            {priceFields}
           </div>
         </div>
       ) : (
@@ -115,9 +141,7 @@ export default function ProductForm({
             <Field label="Срок годности" htmlFor={`${id}-expires`} hint="Можно оставить пустым — срок не отслеживается.">
               <Input id={`${id}-expires`} ref={dateInputRef} type="date" value={value.expiresAt} onChange={(event) => onDateChange(event.target.value)} />
             </Field>
-            <Field label="Общая стоимость покупки, ₽" htmlFor={`${id}-cost`} hint="Стоимость всего указанного количества">
-              <Input id={`${id}-cost`} value={value.cost} inputMode="decimal" placeholder="Необязательно" autoComplete="off" onChange={(event) => onChange({ ...value, cost: event.target.value })} />
-            </Field>
+            {priceFields}
           </div>
           ) : null}
         </div>

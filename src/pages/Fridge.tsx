@@ -22,7 +22,7 @@ import { useCookbook } from '../hooks/useCookbook';
 import * as api from '../lib/api';
 import { normalizeName, round3 } from '../lib/availability';
 import { formatAmount, productWord } from '../lib/format';
-import { formatCost, formatMoney, formatStockUnitCost } from '../lib/pricing';
+import { productTotalCost, formatCost, formatMoney, formatStockUnitCost } from '../lib/pricing';
 import { planFridgeNameNormalization } from '../lib/receiptMatcher';
 import { buildIngredientSuggestions } from '../lib/suggestions';
 import { ETERNAL_PRODUCTS, defaultExpiresAt, getExpiryStatus, type ExpiryStatus } from '../lib/shelfLife';
@@ -59,7 +59,7 @@ function buildInput(form: ProductFormState): FridgeInput {
     amount: Number(form.amount.replace(',', '.')),
     unit: form.unit,
     expiresAt: form.expiresAt || null,
-    purchaseCost: form.cost.trim() === '' ? null : Number(form.cost.replace(',', '.'))
+    purchaseCost: productTotalCost(form.cost, form.amount, form.unit, form.priceMode)
   };
 }
 

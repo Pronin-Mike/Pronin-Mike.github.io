@@ -20,6 +20,9 @@ export function validateDishInput(input: DishInput): ValidationResult {
 
   if (!input.sectionId) errors.push('Выберите раздел.');
 
+  if (input.calories != null && (!Number.isFinite(input.calories) || input.calories < 0 || input.calories > 100000)) {
+    errors.push('Калорийность — число от 0 до 100 000 ккал (или пусто).');
+  }
   const time = input.timeMin;
   if (time !== null && (!Number.isFinite(time) || time < 0)) {
     errors.push('Время приготовления — число минут (или пусто).');

@@ -41,6 +41,7 @@ export interface Dish {
   id: string;
   title: string;
   sectionId: string;
+  calories?: number | null;
   timeMin: number | null;
   steps: string[];
   notes: string;
@@ -68,6 +69,7 @@ export interface DishInput {
   imagePath?: string | null;
   title: string;
   sectionId: string;
+  calories?: number | null;
   timeMin: number | null;
   steps: string[];
   notes: string;
@@ -266,6 +268,7 @@ export type DishRow = {
   id: string;
   title: string;
   section_id: string;
+  calories?: number | null;
   time_min: number | null;
   steps: string[];
   notes: string | null;
@@ -345,6 +348,7 @@ export type DishFullRow = {
   id: string;
   title: string;
   section_id: string;
+  calories?: number | null;
   time_min: number | null;
   steps: string[] | null;
   notes: string | null;
@@ -383,6 +387,7 @@ export type DishInsert = {
   id?: string;
   title: string;
   section_id: string;
+  calories?: number | null;
   time_min?: number | null;
   steps?: string[];
   notes?: string | null;
@@ -392,6 +397,7 @@ export type DishUpdate = {
   image_path?: string | null;
   title?: string;
   section_id?: string;
+  calories?: number | null;
   time_min?: number | null;
   steps?: string[];
   notes?: string | null;

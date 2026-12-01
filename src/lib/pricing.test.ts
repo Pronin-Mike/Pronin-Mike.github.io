@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addPurchase, adjustStock, consumeStock, dishCost, formatCost, ingredientCost, validStock } from './pricing';
+import { productTotalCost, addPurchase, adjustStock, consumeStock, dishCost, formatCost, ingredientCost, validStock } from './pricing';
 import type { Dish, FridgeItem } from './types';
 
 const item = (patch: Partial<FridgeItem> = {}): FridgeItem => ({
@@ -72,5 +72,22 @@ describe('стоимость рецепта', () => {
 
   it('форматирует частичную оценку с тильдой', () => {
     expect(formatCost({ knownCost: 12, status: 'partial' })).toBe('~12 ₽');
+  });
+});
+
+describe('ввод цены продукта', () => {
+  it('рассчитывает стоимость веса по цене за килограмм', () => {
+    expect(productTotalCost('600', '350', 'г', 'kg')).toBe(210);
+    expect(productTotalCost('199,90', '250,5', 'г', 'kg')).toBe(50.075);
+  });
+  it('сохраняет общую цену и различает пустую и нулевую', () => {
+    expect(productTotalCost('210', '350', 'г')).toBe(210);
+    expect(productTotalCost('', '350', 'г', 'kg')).toBeNull();
+    expect(productTotalCost('0', '350', 'г', 'kg')).toBe(0);
+    expect(productTotalCost('100', '2', 'шт', 'kg')).toBe(100);
+  });
+  it('оставляет некорректную цену для проверки валидацией', () => {
+    expect(productTotalCost('abc', '350', 'г', 'kg')).toBeNaN();
+    expect(productTotalCost('-0.00001', '1', 'г', 'kg')).toBeLessThan(0);
   });
 });

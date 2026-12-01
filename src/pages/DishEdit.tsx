@@ -26,6 +26,7 @@ function emptyForm(sectionId: string): DishInput {
   return {
     title: '',
     sectionId,
+    calories: null,
     timeMin: null,
     steps: [''],
     notes: '',
@@ -80,6 +81,7 @@ export default function DishEdit() {
       setForm({
         title: existing.title,
         sectionId: existing.sectionId,
+        calories: existing.calories ?? null,
         timeMin: existing.timeMin,
         steps: existing.steps.length ? existing.steps : [''],
         notes: existing.notes,
@@ -271,6 +273,13 @@ export default function DishEdit() {
             </Select>
           </Field>
 
+          <Field label="Калорийность, ккал на порцию" hint="Необязательно" htmlFor="dish-calories">
+            <Input id="dish-calories" inputMode="decimal" value={form.calories == null ? '' : String(form.calories)} placeholder="350"
+              onChange={(event) => {
+                const raw = event.target.value.trim();
+                setForm((prev) => ({ ...prev, calories: raw ? Number(raw.replace(',', '.')) : null }));
+              }} />
+          </Field>
           <Field label="Время, минут" hint="Можно оставить пустым" htmlFor="dish-time">
             <Input
               id="dish-time"
