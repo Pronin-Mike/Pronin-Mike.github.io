@@ -45,6 +45,43 @@ describe('normalizeName / fridgeKey', () => {
 });
 
 describe('checkDish', () => {
+  it.each([
+    ['лук репчатый', 'лук'], ['лук', 'Репчатый лук'],
+    ['свинина мякоть', 'свинина'], ['свинина', 'Мякоть свинины'],
+    ['свинина (мякоть)', 'свинина'], ['свёкла', 'свекла']
+  ])('сопоставляет %s и %s', (recipeName, stockName) => {
+    const dish = makeDish([{ name: recipeName, amount: 100, unit: 'г', sortOrder: 0 }]);
+    const stock = [{ ...fridge[1], name: stockName, amount: 150 }];
+    expect(availableDishes([dish], stock)).toEqual([dish]);
+    expect(checkDish(dish, indexFridge(stock)).available).toBe(true);
+    expect(checkDish(dish, [{ ...stock[0], amount: 50 }]).missing[0].reason).toBe('short');
+    expect(checkDish(dish, [{ ...stock[0], unit: 'шт' }]).missing[0].reason).toBe('unit');
+    expect(checkDish(dish, [{ ...stock[0], expiresAt: '2000-01-01' }]).missing[0].reason).toBe('expired');
+  });
+
+  it.each([['лук', 'лук зелёный'], ['свинина', 'фарш свиной'], ['свинина', 'свинина копченая']])(
+    'не смешивает %s и %s', (recipeName, stockName) => {
+      expect(checkDish(makeDish([{ name: recipeName, amount: 1, unit: 'г', sortOrder: 0 }]),
+        [{ ...fridge[1], name: stockName }]).missing[0].reason).toBe('absent');
+    }
+  );
+
+  it('суммирует свежие партии синонимов и общий расход ингредиентов', () => {
+    const stock = [
+      { ...fridge[1], id: 'a', name: 'лук', amount: 50 },
+      { ...fridge[1], id: 'b', name: 'лук репчатый', amount: 70 },
+      { ...fridge[1], id: 'c', name: 'лук', amount: 500, expiresAt: '2000-01-01' }
+    ];
+    const dish = makeDish([
+      { name: 'лук', amount: 60, unit: 'г', sortOrder: 0 },
+      { name: 'лук репчатый', amount: 60, unit: 'г', sortOrder: 1 }
+    ]);
+    expect(checkDish(dish, stock).available).toBe(true);
+    expect(checkDish(dish, [...stock].reverse()).available).toBe(true);
+    dish.ingredients[1].amount = 61;
+    expect(checkDish(dish, stock).available).toBe(false);
+  });
+
   it('блюдо доступно, когда всё есть', () => {
     const dish = makeDish([
       { name: 'яйца', amount: 3, unit: 'шт', sortOrder: 0 },

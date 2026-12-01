@@ -1,7 +1,7 @@
 /* ============================================================================
  * availability.ts — вся логика сопоставления блюда и холодильника.
  *
- * Правила строгие, без пересчётов и синонимов:
+ * Правила сопоставления, без пересчётов единиц:
  *   1. название сравнивается без учёта регистра и лишних пробелов;
  *   2. единица измерения должна совпадать точно (г ≠ мл ≠ шт);
  *   3. количество в холодильнике должно быть не меньше требуемого.
@@ -31,9 +31,27 @@ export function normalizeName(name: string): string {
   return name.trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
+/** Только явные соответствия: части слова и другие виды продукта не совпадают. */
+export function ingredientNameKey(name: string): string {
+  const key = normalizeName(name).replace(/ё/g, 'е');
+  switch (key) {
+    case 'лук':
+    case 'лук репчатый':
+    case 'репчатый лук':
+      return 'лук';
+    case 'свинина':
+    case 'свинина мякоть':
+    case 'свинина (мякоть)':
+    case 'мякоть свинины':
+      return 'свинина';
+    default:
+      return key;
+  }
+}
+
 /** Ключ позиции холодильника: название + единица измерения. */
 export function fridgeKey(name: string, unit: string): string {
-  return `${normalizeName(name)}|${unit}`;
+  return `${ingredientNameKey(name)}|${unit}`;
 }
 
 /**
@@ -47,6 +65,13 @@ export function indexFridge(fridge: FridgeItem[]): Map<string, FridgeItem> {
     const key = fridgeKey(item.name, item.unit);
     const existing = index.get(key);
     if (existing) {
+      // Просроченная партия не должна перекрывать свежую с тем же названием.
+      const existingExpired = getExpiryStatus(existing.expiresAt) === 'expired';
+      const itemExpired = getExpiryStatus(item.expiresAt) === 'expired';
+      if (existingExpired !== itemExpired) {
+        if (existingExpired) index.set(key, item);
+        continue;
+      }
       index.set(key, {
         ...existing,
         amount: round3(existing.amount + item.amount),
@@ -86,15 +111,20 @@ export function checkDish(
 ): Availability {
   const index = fridge instanceof Map ? fridge : indexFridge(fridge);
   const missing: MissingIngredient[] = [];
+  const requirements = new Map<string, number>();
+  for (const ingredient of dish.ingredients) {
+    const key = fridgeKey(ingredient.name, ingredient.unit);
+    requirements.set(key, round3((requirements.get(key) ?? 0) + ingredient.amount));
+  }
 
   for (const ingredient of dish.ingredients) {
-    const need = round3(ingredient.amount);
+    const need = requirements.get(fridgeKey(ingredient.name, ingredient.unit))!;
     const product = index.get(fridgeKey(ingredient.name, ingredient.unit));
 
     if (!product) {
       // Продукт с таким названием есть, но в другой единице измерения?
       const sameName = [...index.values()].find(
-        (item) => normalizeName(item.name) === normalizeName(ingredient.name)
+        (item) => ingredientNameKey(item.name) === ingredientNameKey(ingredient.name)
       );
 
       missing.push({

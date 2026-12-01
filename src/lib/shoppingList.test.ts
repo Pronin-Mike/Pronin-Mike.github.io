@@ -13,6 +13,11 @@ const demand = (name: string, amount: number, unit = 'г'): ShoppingItem => ({
 });
 
 describe('shopping shortages', () => {
+  it('вычитает остатки по известным вариантам названий только один раз', () => {
+    const stock = [{ ...breadStock(100), name: 'лук' }];
+    expect(shoppingShortages([demand('лук репчатый', 70), demand('репчатый лук', 50)], stock))
+      .toEqual([demand('репчатый лук', 20)]);
+  });
   it('subtracts stock once from total demand across both sandwiches', () => {
     const items = [demand('хлеб', 120), demand('яйцо', 2, 'шт'), demand('огурец', 1, 'шт')];
     expect(shoppingShortages(items, [breadStock(100)]).map(({ name, amount }) => ({ name, amount }))).toEqual([
