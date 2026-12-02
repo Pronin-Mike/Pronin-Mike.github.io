@@ -48,6 +48,25 @@ export interface Dish {
   ingredients: DishIngredient[];
 }
 
+export interface ProductPrice {
+  name: string;
+  unit: Unit;
+  unitPrice: number;
+  source: 'purchase' | 'stock';
+  updatedAt: string;
+}
+
+export type ProductPriceRow = {
+  name_key: string;
+  unit: string;
+  product_name: string;
+  unit_price: number;
+  purchase_amount: number;
+  purchase_cost: number;
+  source: string;
+  updated_at: string;
+};
+
 export interface FridgeItem {
   id: string;
   name: string;
@@ -461,6 +480,7 @@ export type Database = {
       receipts: TableDefinition<ReceiptRow, Partial<ReceiptRow> & Pick<ReceiptRow, 'user_id' | 'source' | 'status'>, Partial<ReceiptRow>>;
       receipt_items: TableDefinition<ReceiptItemRow, Omit<ReceiptItemRow, 'id' | 'created_at'>, Partial<ReceiptItemRow>>;
       product_aliases: TableDefinition<ProductAliasRow, Omit<ProductAliasRow, 'id' | 'created_at' | 'updated_at'>, Partial<ProductAliasRow>>;
+      product_last_prices: TableDefinition<ProductPriceRow, never, never>;
       product_movements: TableDefinition<ProductMovementRow, never, never>;
     };
     Views: {

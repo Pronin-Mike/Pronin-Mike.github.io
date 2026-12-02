@@ -7,17 +7,18 @@ import { Button, Card, IconButton, Input, cn } from './ui';
 import Modal from './Modal';
 import { defaultUsage, evaluateUsage, type CookUsageInput } from '../lib/cookingUsage';
 import { checkDish, fridgeKey, normalizeName } from '../lib/availability';
-import { ingredientCost, dishCost, formatCost } from '../lib/pricing';
+import { recipeIngredientCost, recipeCost, formatCost } from '../lib/pricing';
 import { formatAmount } from '../lib/format';
 import { getExpiryStatus } from '../lib/shelfLife';
 import type { CookingSession } from '../lib/cookingSession';
 import { clearCookingSession, saveCookingSession } from '../lib/cookingSession';
-import type { CookResult, Dish, FridgeItem } from '../lib/types';
+import type { CookResult, Dish, FridgeItem, ProductPrice } from '../lib/types';
 import { acquirePageScrollLock } from '../lib/scrollLock';
 
 interface CookingModeProps {
   dish: Dish;
   fridgeIndex: Map<string, FridgeItem>;
+  priceIndex?: Map<string, ProductPrice>;
   fridge?: FridgeItem[];
   initialSession: CookingSession;
   onClose: () => void;
@@ -27,7 +28,7 @@ interface CookingModeProps {
   onRefresh?: () => Promise<void>;
 }
 
-export default function CookingMode({ dish, fridgeIndex, fridge, initialSession, onClose, onCancelled, onCook, onCompleted, onRefresh }: CookingModeProps) {
+export default function CookingMode({ dish, fridgeIndex, priceIndex, fridge, initialSession, onClose, onCancelled, onCook, onCompleted, onRefresh }: CookingModeProps) {
   const [session, setSession] = useState(initialSession);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -43,7 +44,7 @@ export default function CookingMode({ dish, fridgeIndex, fridge, initialSession,
     update({ usage: usage.map((item, i) => i === index ? { ...item, ...patch } : item) });
     setCookError(null);
   };
-  const cost = useMemo(() => dishCost(dish, fridgeIndex), [dish, fridgeIndex]);
+  const cost = useMemo(() => recipeCost(dish, fridgeIndex, priceIndex), [dish, fridgeIndex, priceIndex]);
   const availability = useMemo(() => checkDish(dish, fridgeIndex), [dish, fridgeIndex]);
 
   useEffect(() => acquirePageScrollLock(), []);
@@ -66,7 +67,7 @@ export default function CookingMode({ dish, fridgeIndex, fridge, initialSession,
     const product = fridgeIndex.get(fridgeKey(ingredient.name, ingredient.unit));
     const missing = availability.missing.find((item) => normalizeName(item.name) === normalizeName(ingredient.name) && item.unit === ingredient.unit);
     const expired = missing?.reason === 'expired' || (product ? getExpiryStatus(product.expiresAt) === 'expired' : false);
-    return { ingredient, index, product, expired, enough: !missing, missing, cost: ingredientCost(ingredient, fridgeIndex) };
+    return { ingredient, index, product, expired, enough: !missing, missing, cost: recipeIngredientCost(ingredient, fridgeIndex, priceIndex) };
   });
   const canWriteOff = actual.valid;
 

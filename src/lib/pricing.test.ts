@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { productTotalCost, addPurchase, adjustStock, consumeStock, dishCost, formatCost, ingredientCost, validStock } from './pricing';
-import type { Dish, FridgeItem } from './types';
+import { indexProductPrices, recipeCost, recipeIngredientCost, productTotalCost, addPurchase, adjustStock, consumeStock, dishCost, formatCost, ingredientCost, validStock } from './pricing';
+import type { Dish, FridgeItem, ProductPrice } from './types';
 
 const item = (patch: Partial<FridgeItem> = {}): FridgeItem => ({
   id: 'p1', name: 'мука', amount: 1000, unit: 'г', updatedAt: null, expiresAt: null,
@@ -89,5 +89,44 @@ describe('ввод цены продукта', () => {
   it('оставляет некорректную цену для проверки валидацией', () => {
     expect(productTotalCost('abc', '350', 'г', 'kg')).toBeNaN();
     expect(productTotalCost('-0.00001', '1', 'г', 'kg')).toBeLessThan(0);
+  });
+});
+
+describe('оценка рецепта с сохранёнными ценами', () => {
+  const ingredient = { name: 'мука', amount: 200, unit: 'г' as const, sortOrder: 0 };
+  const price = (patch: Partial<ProductPrice> = {}): ProductPrice => ({
+    name: 'мука пшеничная', unit: 'г', unitPrice: 0.3, source: 'purchase', updatedAt: '2026-12-02T10:00:00Z', ...patch
+  });
+  const prices = () => indexProductPrices([price()]);
+  const dish: Dish = { id: 'd', title: 'Тесто', sectionId: 'lunch', timeMin: null, notes: '', steps: [], ingredients: [ingredient] };
+  it('использует стоимость остатка при наличии продукта, даже если его мало', () => {
+    const stock = new Map([['мука|г', item({ amount: 100, totalCost: 20, pricedAmount: 100 })]]);
+    expect(recipeIngredientCost(ingredient, stock, prices())).toEqual({ knownCost: 40, status: 'exact' });
+    expect(ingredientCost(ingredient, stock).status).toBe('unavailable');
+  });
+  it('сохраняет цену отсутствующего или полностью израсходованного продукта', () => {
+    expect(recipeIngredientCost(ingredient, new Map(), prices())).toEqual({ knownCost: 60, status: 'exact' });
+    const depleted = new Map([['мука|г', item({ amount: 0, totalCost: 0, pricedAmount: 0 })]]);
+    expect(recipeIngredientCost(ingredient, depleted, prices())).toEqual({ knownCost: 60, status: 'exact' });
+  });
+  it('учитывает новую цену и группы названий, но не смешивает единицы', () => {
+    const updated = indexProductPrices([price(), price({ name: 'МУКА', unitPrice: 0.4, updatedAt: '2026-12-02T11:00:00Z' })]);
+    expect(recipeIngredientCost(ingredient, new Map(), updated).knownCost).toBe(80);
+    expect(recipeIngredientCost({ ...ingredient, unit: 'мл' }, new Map(), updated).status).toBe('unknown');
+  });
+  it('не превращает неизвестную цену в нулевую и отличает бесплатный продукт', () => {
+    expect(recipeCost(dish, new Map())).toEqual({ knownCost: 0, status: 'unknown' });
+    expect(recipeCost(dish, new Map(), indexProductPrices([price({ unitPrice: 0 })])))
+      .toEqual({ knownCost: 0, status: 'exact' });
+    expect(recipeCost({ ...dish, ingredients: [ingredient, { ...ingredient, name: 'соль' }] }, new Map(), prices()))
+      .toEqual({ knownCost: 60, status: 'partial' });
+  });
+  it('помечает неполные остатки и начальную оценку без истории покупок', () => {
+    expect(recipeCost(dish, new Map([['мука|г', item()]]), prices())).toEqual({ knownCost: 12, status: 'partial' });
+    expect(recipeCost(dish, new Map(), indexProductPrices([price({ source: 'stock' })])).status).toBe('partial');
+  });
+  it('пересчитывает количество порций и не использует повреждённые цены', () => {
+    expect(recipeCost({ ...dish, ingredients: [{ ...ingredient, amount: 600 }] }, new Map(), prices()).knownCost).toBe(180);
+    expect(indexProductPrices([price({ unitPrice: NaN }), price({ unitPrice: -1 })]).size).toBe(0);
   });
 });

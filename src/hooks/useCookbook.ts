@@ -2,8 +2,9 @@ import type { CookUsageInput } from '../lib/cookingUsage';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import * as api from '../lib/api';
 import { indexFridge } from '../lib/availability';
+import { indexProductPrices } from '../lib/pricing';
 import { getExpiryStatus } from '../lib/shelfLife';
-import type { CookResult, Dish, FridgeItem, Section } from '../lib/types';
+import type { CookResult, Dish, FridgeItem, ProductPrice, Section } from '../lib/types';
 
 /* ============================================================================
  * useCookbook.ts — загрузка данных страницы: разделы, блюда, холодильник.
@@ -15,6 +16,7 @@ export interface CookbookData {
   dishes: Dish[];
   fridge: FridgeItem[];
   fridgeIndex: Map<string, FridgeItem>;
+  priceIndex: Map<string, ProductPrice>;
   /** Продукты со статусом 'soon' или 'today', сначала самые срочные. */
   expiring: FridgeItem[];
   /** Просроченные продукты, сначала самые старые. */
@@ -43,6 +45,7 @@ export function useCookbook(): CookbookData {
   const [sections, setSections] = useState<Section[]>([]);
   const [dishes, setDishes] = useState<Dish[]>([]);
   const [fridge, setFridge] = useState<FridgeItem[]>([]);
+  const [prices, setPrices] = useState<ProductPrice[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -50,14 +53,16 @@ export function useCookbook(): CookbookData {
     setLoading(true);
     setError(null);
     try {
-      const [nextSections, nextDishes, nextFridge] = await Promise.all([
+      const [nextSections, nextDishes, nextFridge, nextPrices] = await Promise.all([
         api.fetchSections(),
         api.fetchDishes(),
-        api.fetchFridge()
+        api.fetchFridge(),
+        api.fetchProductPrices()
       ]);
       setSections(nextSections);
       setDishes(nextDishes);
       setFridge(nextFridge);
+      setPrices(nextPrices);
     } catch (caught) {
       setError(toMessage(caught, 'Не удалось загрузить данные'));
     } finally {
@@ -71,12 +76,15 @@ export function useCookbook(): CookbookData {
 
   const reloadFridge = useCallback(async () => {
     try {
-      setFridge(await api.fetchFridge());
+      const [nextFridge, nextPrices] = await Promise.all([api.fetchFridge(), api.fetchProductPrices()]);
+      setFridge(nextFridge);
+      setPrices(nextPrices);
     } catch (caught) {
       setError(toMessage(caught, 'Не удалось обновить холодильник'));
     }
   }, []);
 
+  const priceIndex = useMemo(() => indexProductPrices(prices), [prices]);
   const fridgeIndexed = useMemo(() => indexFridge(fridge), [fridge]);
 
   const cook = useCallback(
@@ -109,6 +117,7 @@ export function useCookbook(): CookbookData {
     dishes,
     fridge,
     fridgeIndex: fridgeIndexed,
+    priceIndex,
     expiring,
     expired,
     loading,

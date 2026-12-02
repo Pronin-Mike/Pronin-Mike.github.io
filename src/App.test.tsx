@@ -24,6 +24,7 @@ vi.mock('./lib/api', () => ({
   fetchSections: vi.fn(),
   fetchDishes: vi.fn(),
   fetchFridge: vi.fn(),
+  fetchProductPrices: vi.fn(),
   cookDish: vi.fn(),
   createDish: vi.fn(),
   updateDish: vi.fn(),
@@ -166,6 +167,7 @@ beforeEach(() => {
     data: { subscription: { unsubscribe: vi.fn() } }
   } as unknown as ReturnType<typeof supabase.auth.onAuthStateChange>);
 
+  vi.mocked(api.fetchProductPrices).mockResolvedValue([]);
   vi.mocked(api.fetchSections).mockImplementation(async () => SECTIONS);
   vi.mocked(api.fetchDishes).mockImplementation(async () => [OMELETTE, BORSCH]);
   // Копия массива: тот же ссылочный объект React счёл бы «тем же состоянием».
@@ -248,6 +250,19 @@ afterEach(() => {
 });
 
 describe('Recipes', () => {
+  it('показывает стоимость отсутствующего ингредиента по сохранённой цене', async () => {
+    const recipe = { ...OMELETTE, ingredients: [{ name: 'мука', amount: 200, unit: 'г' as const, sortOrder: 0 }] };
+    vi.mocked(api.fetchDishes).mockResolvedValue([recipe]);
+    vi.mocked(api.fetchFridge).mockResolvedValue([]);
+    vi.mocked(api.fetchProductPrices).mockResolvedValue([{ name: 'мука пшеничная', unit: 'г', unitPrice: 0.3, source: 'purchase', updatedAt: '2026-12-02T10:00:00Z' }]);
+    render(<App />);
+    await screen.findByText(recipe.title);
+    fireEvent.click(screen.getByRole('link', { name: 'Открыть рецепт «' + recipe.title + '»' }));
+    expect(await screen.findByText('Оценка: 60 ₽')).toBeTruthy();
+    expect(screen.getByText('60 ₽')).toBeTruthy();
+    expect(screen.getByText('нет в холодильнике')).toBeTruthy();
+  });
+
   it('переключает только режимы одной и трёх карточек и сохраняет выбор', async () => {
     render(<App />);
     await screen.findByText('Омлет с сыром');

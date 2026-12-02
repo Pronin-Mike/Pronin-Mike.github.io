@@ -20,7 +20,7 @@ import * as api from '../lib/api';
 import { checkDish, fridgeKey, missingText, normalizeName } from '../lib/availability';
 import { formatTime, sectionEmoji } from '../lib/format';
 import { getExpiryStatus } from '../lib/shelfLife';
-import { dishCost, formatCost, ingredientCost } from '../lib/pricing';
+import { recipeCost, formatCost, recipeIngredientCost } from '../lib/pricing';
 import { clearCookingSession, createCookingSession, loadCookingSession, reconcileCookingSession, saveCookingSession, type CookingSession } from '../lib/cookingSession';
 
 /* ============================================================================
@@ -30,7 +30,7 @@ import { clearCookingSession, createCookingSession, loadCookingSession, reconcil
 
 export default function DishDetail() {
   const { sectionId = '', dishId = '' } = useParams<{ sectionId: string; dishId: string }>();
-  const { sections, dishes, fridge, fridgeIndex, loading, error, reload, reloadFridge, cook } = useCookbook();
+  const { sections, dishes, fridge, fridgeIndex, priceIndex, loading, error, reload, reloadFridge, cook } = useCookbook();
   const toast = useToast();
   const { session } = useAuth();
   const navigate = useNavigate();
@@ -71,7 +71,7 @@ export default function DishDetail() {
     [dish, fridgeIndex]
   );
   const section = sections.find((item) => item.id === (dish?.sectionId ?? sectionId));
-  const cost = useMemo(() => dish ? dishCost(dish, fridgeIndex) : null, [dish, fridgeIndex]);
+  const cost = useMemo(() => dish ? recipeCost(dish, fridgeIndex, priceIndex) : null, [dish, fridgeIndex, priceIndex]);
 
   const startCooking = () => {
     if (!dish) return;
@@ -209,8 +209,9 @@ export default function DishDetail() {
                   : `🛒 Не хватает: ${availability.missingText}`}
               </Badge>
               <CaloriesBadge calories={dish.calories} />
-              {cost ? <Badge tone="neutral">Стоимость: {formatCost(cost)}</Badge> : null}
+              {cost ? <Badge tone="neutral">Оценка: {formatCost(cost)}</Badge> : null}
             </div>
+            <p className="mt-2 text-xs text-ink-muted">Стоимость по остаткам в холодильнике. Для закончившихся продуктов — последняя известная цена покупки.</p>
           </div>
         </div>
       </Card>
@@ -239,7 +240,7 @@ export default function DishDetail() {
                 ingredient={ingredient}
                 missing={missing}
                 expiresAt={expiresAt}
-                cost={ingredientCost(ingredient, fridgeIndex)}
+                cost={recipeIngredientCost(ingredient, fridgeIndex, priceIndex)}
               />
             );
           })}
@@ -354,7 +355,7 @@ export default function DishDetail() {
         }}
       />
 
-      {cookingSession ? <CookingMode dish={dish} fridge={fridge} fridgeIndex={fridgeIndex} initialSession={cookingSession} onCook={cookServings} onRefresh={reloadFridge} onClose={() => setCookingSession(null)} onCompleted={() => { setCookingSession(null); toast.show('Готовка завершена, продукты списаны.', 'success'); }} onCancelled={() => { setCookingSession(null); toast.show('Готовка отменена. Запасы не изменены.', 'info'); }} /> : null}
+      {cookingSession ? <CookingMode dish={dish} priceIndex={priceIndex} fridge={fridge} fridgeIndex={fridgeIndex} initialSession={cookingSession} onCook={cookServings} onRefresh={reloadFridge} onClose={() => setCookingSession(null)} onCompleted={() => { setCookingSession(null); toast.show('Готовка завершена, продукты списаны.', 'success'); }} onCancelled={() => { setCookingSession(null); toast.show('Готовка отменена. Запасы не изменены.', 'info'); }} /> : null}
     </div>
   );
 }

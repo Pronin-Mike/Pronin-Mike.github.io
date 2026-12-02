@@ -1,5 +1,5 @@
 import { fridgeKey } from './availability';
-import type { Dish, DishIngredient, FridgeItem } from './types';
+import type { Dish, DishIngredient, FridgeItem, ProductPrice } from './types';
 
 const EPS = 1e-9;
 
@@ -131,4 +131,48 @@ export function productTotalCost(cost: string, amount: string, unit: FridgeItem[
   const price = Number(cost.replace(',', '.'));
   if (!Number.isFinite(price) || price < 0 || priceMode !== 'kg' || unit !== 'г') return price;
   return roundMoney(price * Number(amount.replace(',', '.')) / 1000);
+}
+
+export function indexProductPrices(prices: ProductPrice[]): Map<string, ProductPrice> {
+  const index = new Map<string, ProductPrice>();
+  for (const price of prices) {
+    if (!Number.isFinite(price.unitPrice) || price.unitPrice < 0) continue;
+    const key = fridgeKey(price.name, price.unit);
+    const previous = index.get(key);
+    if (!previous || price.updatedAt > previous.updatedAt) index.set(key, price);
+  }
+  return index;
+}
+
+/** Recipe estimate: current stock first, saved purchase price once stock runs out. */
+export function recipeIngredientCost(
+  ingredient: DishIngredient,
+  fridge: Map<string, FridgeItem>,
+  prices?: Map<string, ProductPrice>
+): CostEstimate {
+  const key = fridgeKey(ingredient.name, ingredient.unit);
+  const stock = fridge.get(key);
+  if (stock && stock.amount > 0) {
+    const pricedAmount = stock.pricedAmount ?? 0;
+    if (pricedAmount <= 0) return { knownCost: 0, status: 'unknown' };
+    return {
+      knownCost: roundMoney((stock.totalCost ?? 0) * ingredient.amount / stock.amount),
+      status: pricedAmount + EPS >= stock.amount ? 'exact' : 'partial'
+    };
+  }
+  const saved = prices?.get(key);
+  return saved ? {
+    knownCost: roundMoney(saved.unitPrice * ingredient.amount),
+    status: saved.source === 'purchase' ? 'exact' : 'partial'
+  } : { knownCost: 0, status: 'unknown' };
+}
+
+export function recipeCost(dish: Dish, fridge: Map<string, FridgeItem>, prices?: Map<string, ProductPrice>): CostEstimate {
+  if (!dish.ingredients.length) return { knownCost: 0, status: 'unknown' };
+  const parts = dish.ingredients.map(ingredient => recipeIngredientCost(ingredient, fridge, prices));
+  return {
+    knownCost: roundMoney(parts.reduce((sum, part) => sum + part.knownCost, 0)),
+    status: parts.every(part => part.status === 'exact') ? 'exact'
+      : parts.some(part => part.status === 'exact' || part.status === 'partial') ? 'partial' : 'unknown'
+  };
 }

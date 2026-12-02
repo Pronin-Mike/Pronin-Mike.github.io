@@ -31,6 +31,7 @@ export async function deleteShoppingItems(ids: string[]) {
   if (error) raise('Не удалось удалить покупки', error);
 }
 import type {
+  ProductPrice,
   BackupFile,
   CookResult,
   ConsumeResult,
@@ -824,4 +825,13 @@ export async function deleteProductAlias(id: string): Promise<void> {
 export async function updateReceiptMetadata(id: string, input: { store: string; purchasedAt: string | null; totalAmount: number | null }): Promise<void> {
   const { error } = await supabase.from('receipts').update({ store: input.store, purchased_at: input.purchasedAt ? new Date(input.purchasedAt).toISOString() : null, total_amount: input.totalAmount }).eq('id',id).eq('status','draft');
   if (error) raiseReceipt('Не удалось сохранить сведения чека',error);
+}
+
+export async function fetchProductPrices(): Promise<ProductPrice[]> {
+  const { data, error } = await supabase.from('product_last_prices').select('*');
+  if (error) raise('Не удалось загрузить сохранённые цены продуктов', error);
+  return (data ?? []).filter(row => isUnit(row.unit)).map(row => ({
+    name: row.product_name, unit: row.unit as ProductPrice['unit'],
+    unitPrice: Number(row.unit_price), source: row.source === 'purchase' ? 'purchase' : 'stock', updatedAt: row.updated_at
+  }));
 }
