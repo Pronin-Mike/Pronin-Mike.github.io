@@ -445,7 +445,7 @@ Tailwind, конфигурация в [tailwind.config.js](tailwind.config.js). 
 План отдаёт `inserts` / `updates` / `deletes`, а `api.applyFridgeImport(plan)` применяет их одной RPC-транзакцией —
 предпросмотр и запись используют один и тот же объект, разойтись не могут.
 
-**Блюда из CSV** (`title,section,ingredients,time,steps,notes`) — таблица «что будет добавлено»
+**Блюда из CSV** (`title,section,ingredients,time,steps,notes,calories`) — таблица «что будет добавлено»
 и ошибки с номерами строк; строки с ошибками пропускаются, корректные вставляются
 по одной через `api.importDishes` (отчёт «Добавлено X блюд, ошибок Y»).
 
@@ -529,16 +529,17 @@ name,amount,unit,expires_at,total_cost,priced_amount
 срок хранения). Неверный формат даёт ошибку с номером строки. Пример:
 `public/examples/sample-fridge.csv`. Обратная операция — «Экспорт холодильника».
 
-### 5.2 Блюда: `title,section,ingredients,time,steps,notes`
+### 5.2 Блюда: `title,section,ingredients,time,steps,notes,calories`
 
 ```csv
-title,section,ingredients,time,steps,notes
-Омлет с сыром,breakfast,яйца|3|шт;сыр|50|г;молоко|50|мл,15,"Взбить яйца;Добавить сыр;Обжарить",Солить в конце
+title,section,ingredients,time,steps,notes,calories
+Омлет с сыром,breakfast,яйца|3|шт;сыр|50|г;молоко|50|мл,15,"Взбить яйца;Добавить сыр;Обжарить",Солить в конце,350
 ```
 
 * `section` — `breakfast` | `lunch` | `dinner` (можно по-русски);
 * `ingredients` — элементы через `;`, каждый `название|количество|единица`;
 * `steps` — шаги через `;`; `time` — минуты, можно пусто.
+* `calories` — необязательная калорийность на одну порцию, от 0 до 100 000 ккал; также принимаются заголовки `kcal`, `ккал`, `калории`, `калорийность`. Пустое поле или отсутствие колонки означает, что данных нет. Дробные значения поддерживаются с точкой или запятой (поле с запятой нужно заключить в кавычки при разделителе `,`).
 
 Пример: `public/examples/sample-recipes.csv`, шаблон — кнопкой «Скачать шаблон».
 

@@ -1,3 +1,4 @@
+import CaloriesBadge from '../components/CaloriesBadge';
 import { useMemo, useRef, useState } from 'react';
 import { Download, FileSpreadsheet, FileUp, Upload } from 'lucide-react';
 import ConfirmDialog from '../components/ConfirmDialog';
@@ -186,12 +187,13 @@ export default function Import() {
           Рецепты из CSV
         </h2>
         <p className="text-sm leading-relaxed text-ink-soft">
-          Колонки: <code className="rounded bg-cream-100 px-1.5 py-0.5">title,section,ingredients,time,steps,notes</code>.
+          Колонки: <code className="rounded bg-cream-100 px-1.5 py-0.5">title,section,ingredients,time,steps,notes,calories</code>.
           <br />
           <code className="rounded bg-cream-100 px-1.5 py-0.5">section</code> — breakfast, lunch или dinner;
           <code className="ml-1 rounded bg-cream-100 px-1.5 py-0.5">ingredients</code> — через «;», каждый
           в формате <code className="rounded bg-cream-100 px-1.5 py-0.5">название|количество|единица</code>;
           <code className="ml-1 rounded bg-cream-100 px-1.5 py-0.5">steps</code> — через «;».
+          <code className="ml-1 rounded bg-cream-100 px-1.5 py-0.5">calories</code> — ккал на одну порцию, необязательно (также kcal, ккал, калорийность).
           Если количество с запятой, берите поле <code className="rounded bg-cream-100 px-1.5 py-0.5">ingredients</code> в
           кавычки или используйте «;» как разделитель колонок.
         </p>
@@ -223,7 +225,7 @@ export default function Import() {
             value={csvText}
             rows={6}
             spellCheck={false}
-            placeholder={'title,section,ingredients,time,steps,notes\nОмлет с сыром,breakfast,яйца|3|шт;сыр|50|г,15,"Взбить яйца;Обжарить",Солить в конце'}
+            placeholder={'title,section,ingredients,time,steps,notes,calories\nОмлет с сыром,breakfast,яйца|3|шт;сыр|50|г,15,"Взбить яйца;Обжарить",Солить в конце,350'}
             className="font-mono text-[13px]"
             onChange={(event) => setCsvText(event.target.value)}
           />
@@ -339,6 +341,7 @@ export default function Import() {
                       <th className="px-3 py-2">Раздел</th>
                       <th className="px-3 py-2">Ингредиенты</th>
                       <th className="px-3 py-2">Время</th>
+                      <th className="px-3 py-2">Ккал на порцию</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -357,6 +360,7 @@ export default function Import() {
                         <td className="px-3 py-2 whitespace-nowrap text-ink-soft">
                           {item.dish.timeMin ? `${item.dish.timeMin} мин` : '—'}
                         </td>
+                        <td className="px-3 py-2"><CaloriesBadge calories={item.dish.calories} /></td>
                       </tr>
                     ))}
                   </tbody>

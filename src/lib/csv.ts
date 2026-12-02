@@ -2,7 +2,7 @@
  * csv.ts — импорт из CSV (свой парсер, без внешних библиотек).
  *
  * Два формата:
- *   блюда       — title,section,ingredients,time,steps,notes
+ *   блюда       — title,section,ingredients,time,steps,notes,calories
  *   холодильник — name,amount,unit,expires_at (последняя колонка необязательна)
  *
  * Разделитель колонок определяется автоматически: «,», «;» или табуляция.
@@ -13,7 +13,7 @@ import { isUnit } from './types';
 import { defaultExpiresAt } from './shelfLife';
 import { validateDishInput } from './validation';
 
-export const DISH_CSV_COLUMNS = ['title', 'section', 'ingredients', 'time', 'steps', 'notes'] as const;
+export const DISH_CSV_COLUMNS = ['title', 'section', 'ingredients', 'time', 'steps', 'notes', 'calories'] as const;
 export const FRIDGE_CSV_COLUMNS = ['name', 'amount', 'unit'] as const;
 /** Колонка срока годности — необязательная: файл без неё читается как раньше. */
 export const FRIDGE_EXPIRES_COLUMN = 'expires_at';
@@ -85,6 +85,12 @@ const HEADER_ALIASES: Record<string, string> = {
   'шаги': 'steps',
   'приготовление': 'steps',
   'рецепт': 'steps',
+  calories: 'calories',
+  kcal: 'calories',
+  'ккал': 'calories',
+  'калории': 'calories',
+  'калорийность': 'calories',
+  'калорийность, ккал на порцию': 'calories',
   notes: 'notes',
   'заметки': 'notes',
   'примечания': 'notes',
@@ -390,6 +396,7 @@ export function parseDishesCSV(text: string): CsvParseResult {
       title,
       sectionId,
       timeMin,
+      calories: cleanText(record.calories) ? parseAmount(record.calories) : null,
       steps: parseSteps(record.steps ?? ''),
       notes: cleanText(record.notes ?? ''),
       ingredients: ingredientResult.ingredients
@@ -553,8 +560,8 @@ export function fridgeCsvTemplate(): string {
 export function dishesCsvTemplate(): string {
   const lines = [
     DISH_CSV_COLUMNS.join(','),
-    'Омлет с сыром,breakfast,яйца|3|шт;сыр|50|г;молоко|50|мл,15,"Взбить яйца с молоком;Добавить сыр;Обжарить под крышкой",Солить в самом конце',
-    'Салат из огурцов,lunch,огурцы|200|г;помидоры|200|г;масло|20|мл,10,"Нарезать овощи;Заправить маслом",'
+    'Омлет с сыром,breakfast,яйца|3|шт;сыр|50|г;молоко|50|мл,15,"Взбить яйца с молоком;Добавить сыр;Обжарить под крышкой",Солить в самом конце,350',
+    'Салат из огурцов,lunch,огурцы|200|г;помидоры|200|г;масло|20|мл,10,"Нарезать овощи;Заправить маслом",,'
   ];
   // BOM, чтобы Excel открыл файл в UTF-8
   return `\uFEFF${lines.join('\r\n')}\r\n`;

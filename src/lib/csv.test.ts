@@ -222,3 +222,30 @@ describe('parseFridgeCSV', () => {
     expect(result.errors[0].message).toMatch(/нулевом оценённом/);
   });
 });
+
+describe('калорийность в CSV рецептов', () => {
+  it.each(['calories', 'kcal', 'ккал', 'калории', 'калорийность'])('читает заголовок %s и дробную запятую', (header) => {
+    const result = parseDishesCSV('title;section;ingredients;' + header + '\nОмлет;breakfast;яйца|2|шт;350,5');
+    expect(result.errors).toEqual([]);
+    expect(result.items[0].dish.calories).toBe(350.5);
+  });
+  it.each(['', '0', '100000', '350.25'])('читает допустимое значение %s', (value) => {
+    const result = parseDishesCSV('title,section,ingredients,calories\nОмлет,breakfast,яйца|2|шт,' + value);
+    expect(result.errors).toEqual([]);
+    expect(result.items[0].dish.calories).toBe(value ? Number(value) : null);
+  });
+  it.each(['-1', '100001', 'много', 'Infinity'])('отклоняет значение %s с номером строки', (value) => {
+    const result = parseDishesCSV('title,section,ingredients,calories\nОмлет,breakfast,яйца|2|шт,' + value);
+    expect(result.items).toHaveLength(0);
+    expect(result.errors[0]).toMatchObject({ row: 2 });
+    expect(result.errors[0].message).toContain('Калорийность');
+  });
+  it('поддерживает старые файлы и обновлённый шаблон', () => {
+    const old = parseDishesCSV('title,section,ingredients\nОмлет,breakfast,яйца|2|шт');
+    expect(old.errors).toEqual([]);
+    expect(old.items[0].dish.calories).toBeNull();
+    const template = parseDishesCSV(dishesCsvTemplate());
+    expect(template.errors).toEqual([]);
+    expect(template.items.map(item => item.dish.calories)).toEqual([350, null]);
+  });
+});
