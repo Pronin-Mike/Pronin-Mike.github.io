@@ -1,5 +1,6 @@
 import CaloriesBadge from './CaloriesBadge';
 import DishPhoto from './DishPhoto';
+import { formatCost, type CostEstimate } from '../lib/pricing';
 import { Clock } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import type { Availability, Dish, FridgeItem } from '../lib/types';
@@ -14,13 +15,14 @@ export type RecipeCardMode = 1 | 3;
 export interface DishCardProps {
   dish: Dish;
   availability: Availability;
+  portionCost: CostEstimate;
   fridgeIndex: Map<string, FridgeItem>;
   expiryStatus: DishExpiryStatus;
   mode: RecipeCardMode;
   sectionTitle?: string;
 }
 
-export default function DishCard({ dish, availability, fridgeIndex, expiryStatus, mode, sectionTitle }: DishCardProps) {
+export default function DishCard({ dish, availability, portionCost, fridgeIndex, expiryStatus, mode, sectionTitle }: DishCardProps) {
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const servings = searchParams.get('servings');
@@ -49,7 +51,7 @@ export default function DishCard({ dish, availability, fridgeIndex, expiryStatus
           <h2 className="line-clamp-2 font-display text-[17px] font-extrabold leading-snug text-ink transition-colors group-hover:text-terra-700">{dish.title}</h2>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
             {dish.timeMin ? <span className="inline-flex items-center gap-1"><Clock className="size-3.5" />{formatTime(dish.timeMin)}</span> : null}
-            <span>{dish.ingredients.length} ингредиентов</span>
+            <span className="font-bold tabular-nums text-terra-700" title="Стоимость одной порции">{formatCost(portionCost)} / порция</span>
           </p>
         </div>
         <span className={cn('mt-3 w-fit rounded-full px-2.5 py-1 text-[11px] font-extrabold', tone)}>{status}</span>

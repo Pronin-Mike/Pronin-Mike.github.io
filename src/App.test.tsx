@@ -257,6 +257,10 @@ describe('Recipes', () => {
     vi.mocked(api.fetchProductPrices).mockResolvedValue([{ name: 'мука пшеничная', unit: 'г', unitPrice: 0.3, source: 'purchase', updatedAt: '2026-12-02T10:00:00Z' }]);
     render(<App />);
     await screen.findByText(recipe.title);
+    expect(within(cardByTitle(recipe.title)).getByText('60 ₽ / порция')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Порций'), { target: { value: '3' } });
+    expect(within(cardByTitle(recipe.title)).getByText('60 ₽ / порция')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Порций'), { target: { value: '1' } });
     fireEvent.click(screen.getByRole('link', { name: 'Открыть рецепт «' + recipe.title + '»' }));
     expect(await screen.findByText('Оценка: 60 ₽')).toBeTruthy();
     expect(screen.getByText('60 ₽')).toBeTruthy();

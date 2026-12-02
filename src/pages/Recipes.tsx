@@ -8,12 +8,13 @@ import { useCookbook } from '../hooks/useCookbook';
 import { checkDish } from '../lib/availability';
 import { getDishExpiryStatus } from '../lib/dishExpiry';
 import ServingsControl from '../components/ServingsControl';
+import { recipeCost } from '../lib/pricing';
 import { parseServings, scaleDish } from '../lib/servings';
 
 type AvailabilityFilter = 'all' | 'ready' | 'soon';
 
 export default function Recipes() {
-  const { sections, dishes, fridge, fridgeIndex, loading, error, reload } = useCookbook();
+  const { sections, dishes, fridge, fridgeIndex, priceIndex, loading, error, reload } = useCookbook();
   const [searchParams, setSearchParams] = useSearchParams();
   const query = searchParams.get('q') ?? '';
   const availabilityFilter: AvailabilityFilter = searchParams.get('availability') === 'ready' ? 'ready' : searchParams.get('availability') === 'soon' ? 'soon' : 'all';
@@ -53,11 +54,15 @@ export default function Recipes() {
     localStorage.setItem('recipe-card-mode', String(next));
   };
 
-  const decorated = useMemo(() => dishes.map((dish) => scaleDish(dish, servings)).map((dish) => ({
-    dish,
-    availability: checkDish(dish, fridgeIndex),
-    expiryStatus: getDishExpiryStatus(dish, fridgeIndex)
-  })), [dishes, fridgeIndex, servings]);
+  const decorated = useMemo(() => dishes.map((baseDish) => {
+    const dish = scaleDish(baseDish, servings);
+    return {
+      dish,
+      portionCost: recipeCost(baseDish, fridgeIndex, priceIndex),
+      availability: checkDish(dish, fridgeIndex),
+      expiryStatus: getDishExpiryStatus(dish, fridgeIndex)
+    };
+  }), [dishes, fridgeIndex, priceIndex, servings]);
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -101,7 +106,7 @@ export default function Recipes() {
 
       {loading ? <SkeletonCards /> : null}
       {!loading && visible.length ? <div className={cn('grid gap-4', mode === 3 ? 'md:grid-cols-2 xl:grid-cols-3' : 'grid-cols-1')}>
-        {visible.map((item) => <DishCard key={item.dish.id} dish={item.dish} availability={item.availability} fridgeIndex={fridgeIndex} expiryStatus={item.expiryStatus} mode={mode} sectionTitle={sections.find((section) => section.id === item.dish.sectionId)?.title} />)}
+        {visible.map((item) => <DishCard key={item.dish.id} dish={item.dish} availability={item.availability} portionCost={item.portionCost} fridgeIndex={fridgeIndex} expiryStatus={item.expiryStatus} mode={mode} sectionTitle={sections.find((section) => section.id === item.dish.sectionId)?.title} />)}
       </div> : null}
       {!loading && !visible.length ? <Card className="flex flex-col items-center gap-3 py-10 text-center"><SectionTitle>{dishes.length ? 'Ничего не найдено' : 'Пока нет рецептов'}</SectionTitle><p className="text-sm text-ink-soft">Измените поиск или фильтры.</p></Card> : null}
     </div>
