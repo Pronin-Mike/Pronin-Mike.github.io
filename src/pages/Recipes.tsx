@@ -1,3 +1,4 @@
+import RecipeSortMenu from '../components/RecipeSortMenu';
 import { useRecipeClock } from '../hooks/useRecipeClock';
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Grid3X3, List, Plus, SlidersHorizontal } from 'lucide-react';
@@ -7,14 +8,7 @@ import RecipeFiltersDialog, {
   toggleValue
 } from '../components/RecipeFiltersDialog';
 import { SkeletonCards } from '../components/Loading';
-import {
-  Button,
-  Card,
-  cn,
-  Input,
-  Select,
-  SectionTitle
-} from '../components/ui';
+import { Button, Card, cn, Input, SectionTitle } from '../components/ui';
 import { useCookbook } from '../hooks/useCookbook';
 import ServingsControl from '../components/ServingsControl';
 import { parseServings } from '../lib/servings';
@@ -341,18 +335,10 @@ export default function Recipes() {
         <p className="shrink-0 text-xs text-ink-muted">
           Найдено: {visible.length}
         </p>
-        <Select
-          className="max-w-[230px] text-sm"
-          aria-label="Сортировка рецептов"
+        <RecipeSortMenu
           value={sort}
-          onChange={(e) => setParam('sort', e.target.value)}
-        >
-          {Object.entries(SORTS).map(([v, label]) => (
-            <option key={v} value={v}>
-              {label}
-            </option>
-          ))}
-        </Select>
+          onChange={(value) => setParam('sort', value)}
+        />
       </div>
       {loading ? (
         <SkeletonCards />
