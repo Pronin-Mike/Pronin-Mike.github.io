@@ -109,3 +109,67 @@ it('fits narrow viewports and opens upward when space below is limited', () => {
   expect(panel.style.bottom).toBe('148px');
   expect(panel.style.maxHeight).toBe('380px');
 });
+it('never scrolls the recipe document when first opening or navigating the popup', () => {
+  const original = Object.getOwnPropertyDescriptor(
+    HTMLElement.prototype,
+    'scrollIntoView'
+  );
+  const ancestorScroll = vi.fn();
+  Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+    configurable: true,
+    value: ancestorScroll
+  });
+  vi.stubGlobal('scrollTo', vi.fn());
+  vi.stubGlobal('scrollY', 480);
+  try {
+    const { trigger } = setup('new');
+    fireEvent.click(trigger);
+    expect(screen.getByRole('listbox').style.position).toBe('fixed');
+    fireEvent.keyDown(trigger, { key: 'Home' });
+    fireEvent.keyDown(trigger, { key: 'End' });
+    fireEvent.keyDown(trigger, { key: 'Escape' });
+    fireEvent.click(trigger);
+    expect(ancestorScroll).not.toHaveBeenCalled();
+    expect(window.scrollTo).not.toHaveBeenCalled();
+    expect(window.scrollY).toBe(480);
+  } finally {
+    if (original)
+      Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', original);
+    else Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
+  }
+});
+it('keeps keyboard navigation visible by scrolling only the listbox', () => {
+  const rect = (top: number, height: number) => ({
+    left: 0,
+    right: 304,
+    top,
+    bottom: top + height,
+    width: 304,
+    height,
+    x: 0,
+    y: top,
+    toJSON: () => ({})
+  });
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+    function (this: HTMLElement) {
+      if (this.getAttribute('role') === 'listbox') return rect(100, 200);
+      if (this.getAttribute('role') === 'option') {
+        const menu = this.parentElement!;
+        const index = [...menu.children].indexOf(this);
+        return rect(100 + index * 44 - menu.scrollTop, 44);
+      }
+      return rect(40, 44);
+    }
+  );
+  const { trigger } = setup();
+  fireEvent.click(trigger);
+  const menu = screen.getByRole('listbox');
+  Object.defineProperty(menu, 'clientHeight', {
+    configurable: true,
+    value: 200
+  });
+  fireEvent.keyDown(trigger, { key: 'End' });
+  expect(menu.scrollTop).toBeGreaterThan(0);
+  fireEvent.keyDown(trigger, { key: 'Home' });
+  expect(menu.scrollTop).toBe(0);
+});

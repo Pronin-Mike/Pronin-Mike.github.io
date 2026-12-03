@@ -25,6 +25,7 @@ export default function RecipeSortMenu({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const [position, setPosition] = useState<CSSProperties>({
+    position: 'fixed',
     visibility: 'hidden'
   });
   const trigger = useRef<HTMLButtonElement>(null);
@@ -87,10 +88,24 @@ export default function RecipeSortMenu({
     };
   }, [open]);
 
-  useEffect(() => {
-    if (open)
-      optionRefs.current[active]?.scrollIntoView?.({ block: 'nearest' });
-  }, [active, open]);
+  useLayoutEffect(() => {
+    const menu = panel.current;
+    const option = optionRefs.current[active];
+    if (!open || !menu || !option || !menu.clientHeight) return;
+    // Scroll only the popup. scrollIntoView can also move the recipe page,
+    // especially while the portal is first being positioned.
+    const top =
+      option.getBoundingClientRect().top -
+      menu.getBoundingClientRect().top -
+      menu.clientTop +
+      menu.scrollTop;
+    const bottom = top + option.getBoundingClientRect().height;
+    const padding = 6;
+    if (top < menu.scrollTop + padding)
+      menu.scrollTop = Math.max(0, top - padding);
+    else if (bottom > menu.scrollTop + menu.clientHeight - padding)
+      menu.scrollTop = bottom - menu.clientHeight + padding;
+  }, [active, open, position]);
 
   useEffect(() => {
     if (!open) return;
