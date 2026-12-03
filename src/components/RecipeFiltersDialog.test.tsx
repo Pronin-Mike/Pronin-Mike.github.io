@@ -148,7 +148,7 @@ describe('compact cards', () => {
       </MemoryRouter>
     );
     expect(
-      screen.getByText('Приготовь скорее').parentElement?.querySelector('svg')
+      screen.getByRole('img', { name: 'Приготовь скорее' }).querySelector('svg')
     ).toBeTruthy();
     expect(screen.getByRole('progressbar')).toBeTruthy();
     expect(screen.getByText('картофель — остался 1 день')).toBeTruthy();

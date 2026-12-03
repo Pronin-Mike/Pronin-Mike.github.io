@@ -1,4 +1,4 @@
-import { Clock, Flame, Wallet } from 'lucide-react';
+import { AlarmClock, Clock, Flame, Wallet } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import DishPhoto from './DishPhoto';
 import { formatCost, type CostEstimate } from '../lib/pricing';
@@ -88,8 +88,8 @@ export default function DishCard({
           className={mode === 1 ? 'h-full' : 'w-full'}
         />
         {urgent ? (
-          <span className="absolute left-2 top-2 max-w-[calc(100%-1rem)] rounded-md bg-honey-100 px-2 py-1 text-[10px] font-semibold text-honey-700">
-            Приготовь скорее
+          <span role="img" aria-label="Приготовь скорее" title="Приготовь скорее" className="absolute right-2 top-2 rounded-md bg-honey-100 p-1.5 text-honey-700">
+            <AlarmClock className="size-4" aria-hidden="true" />
           </span>
         ) : null}
       </div>
