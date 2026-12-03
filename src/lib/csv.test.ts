@@ -78,10 +78,10 @@ describe('parseDishesCSV', () => {
   });
 
   it('отклоняет раздел, которого нет в базе', () => {
-    const result = parseDishesCSV('title,section,ingredients,time,steps,notes\nПолдник,snack,яблоко|1|шт,5,,');
+    const result = parseDishesCSV('title,section,ingredients,time,steps,notes\nПолдник,unknown,яблоко|1|шт,5,,');
     expect(result.items).toHaveLength(0);
     expect(result.errors[0].row).toBe(2);
-    expect(result.errors[0].message).toMatch(/раздел «snack» неизвестен/);
+    expect(result.errors[0].message).toMatch(/раздел «unknown» неизвестен/);
   });
 
   it('принимает русские заголовки и «;» как разделитель', () => {

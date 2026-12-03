@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-const mocks = vi.hoisted(() => ({ upload: vi.fn(), sign: vi.fn(), getUser: vi.fn(), update: vi.fn(), eq: vi.fn(), select: vi.fn(), maybeSingle: vi.fn() }));
+const mocks = vi.hoisted(() => ({ upload: vi.fn(), sign: vi.fn(), signMany: vi.fn(), getUser: vi.fn(), update: vi.fn(), eq: vi.fn(), select: vi.fn(), maybeSingle: vi.fn() }));
 vi.mock('./supabase', () => ({ supabase: {
   auth: { getUser: mocks.getUser },
-  storage: { from: vi.fn(() => ({ upload: mocks.upload, createSignedUrl: mocks.sign })) },
+  storage: { from: vi.fn(() => ({ upload: mocks.upload, createSignedUrl: mocks.sign, createSignedUrls: mocks.signMany })) },
   from: vi.fn(() => ({ update: mocks.update }))
 } }));
 import { getDishPhotoUrl, prepareDishPhoto, uploadDishPhoto, validateDishPhoto } from './dishPhotos';
@@ -68,4 +68,18 @@ describe('recipe photo storage', () => {
     expect(revoke).toHaveBeenCalledWith('blob:test');
     context.mockRestore(); encode.mockRestore(); vi.unstubAllGlobals();
   });
+});
+
+it('batches simultaneous card photos and deduplicates in-flight paths', async () => {
+  mocks.signMany.mockResolvedValue({data:[{path:'batch-a',signedUrl:'https://signed/a'},{path:'batch-b',signedUrl:'https://signed/b'}],error:null});
+  const a=getDishPhotoUrl('batch-a'), duplicate=getDishPhotoUrl('batch-a'), b=getDishPhotoUrl('batch-b');
+  expect(a).toBe(duplicate);
+  expect(await Promise.all([a,b])).toEqual(['https://signed/a','https://signed/b']);
+  expect(mocks.signMany).toHaveBeenCalledWith(['batch-a','batch-b'],3600);
+  expect(await getDishPhotoUrl('batch-b')).toBe('https://signed/b');
+});
+it('one missing photo does not prevent other photos in its batch', async () => {
+  mocks.signMany.mockResolvedValue({data:[{path:'partial-a',signedUrl:'https://signed/a'},{path:'partial-b',signedUrl:null,error:'not found'}],error:null});
+  const results=await Promise.allSettled([getDishPhotoUrl('partial-a'),getDishPhotoUrl('partial-b')]);
+  expect(results[0].status).toBe('fulfilled');expect(results[1].status).toBe('rejected');
 });

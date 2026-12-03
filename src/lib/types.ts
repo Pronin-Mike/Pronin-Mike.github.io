@@ -37,6 +37,9 @@ export interface DishIngredient {
 }
 
 export interface Dish {
+  mealIds?: string[];
+  dishTypes?: string[];
+  createdAt?: string | null;
   imagePath?: string | null;
   id: string;
   title: string;
@@ -85,6 +88,9 @@ export interface FridgeItem {
 
 /** Данные формы блюда (создание и редактирование). */
 export interface DishInput {
+  mealIds?: string[];
+  dishTypes?: string[];
+  createdAt?: string | null;
   imagePath?: string | null;
   title: string;
   sectionId: string;
@@ -283,6 +289,8 @@ export type ProductMovementRow = {
 };
 
 export type DishRow = {
+  meal_ids?: string[];
+  dish_types?: string[];
   image_path?: string | null;
   id: string;
   title: string;
@@ -363,6 +371,9 @@ export type ProductAliasRow = {
 
 /** Строка view dishes_full: ингредиенты приходят jsonb-агрегатом. */
 export type DishFullRow = {
+  created_at?: string | null;
+  meal_ids?: string[];
+  dish_types?: string[];
   image_path?: string | null;
   id: string;
   title: string;
@@ -402,6 +413,8 @@ export type FridgeItemUpdate = {
 };
 
 export type DishInsert = {
+  meal_ids?: string[];
+  dish_types?: string[];
   image_path?: string | null;
   id?: string;
   title: string;
@@ -413,6 +426,8 @@ export type DishInsert = {
 };
 
 export type DishUpdate = {
+  meal_ids?: string[];
+  dish_types?: string[];
   image_path?: string | null;
   title?: string;
   section_id?: string;

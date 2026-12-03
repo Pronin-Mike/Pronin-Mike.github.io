@@ -1,3 +1,4 @@
+import { recipeCategories } from './recipeCategories';
 /* ============================================================================
  * csv.ts — импорт из CSV (свой парсер, без внешних библиотек).
  *
@@ -13,7 +14,7 @@ import { isUnit } from './types';
 import { defaultExpiresAt } from './shelfLife';
 import { validateDishInput } from './validation';
 
-export const DISH_CSV_COLUMNS = ['title', 'section', 'ingredients', 'time', 'steps', 'notes', 'calories'] as const;
+export const DISH_CSV_COLUMNS = ['title', 'section', 'ingredients', 'time', 'steps', 'notes', 'calories', 'meal_ids', 'dish_types'] as const;
 export const FRIDGE_CSV_COLUMNS = ['name', 'amount', 'unit'] as const;
 /** Колонка срока годности — необязательная: файл без неё читается как раньше. */
 export const FRIDGE_EXPIRES_COLUMN = 'expires_at';
@@ -53,6 +54,7 @@ export interface FridgeCsvParseResult {
 
 /** Разделы БД: только три. */
 const SECTION_ALIASES: Record<string, string> = {
+  snack: 'snack', 'перекус': 'snack',
   breakfast: 'breakfast',
   'завтрак': 'breakfast',
   'завтраки': 'breakfast',
@@ -68,6 +70,7 @@ const SECTION_ALIASES: Record<string, string> = {
 };
 
 const HEADER_ALIASES: Record<string, string> = {
+  meal_ids: 'meal_ids', dish_types: 'dish_types',
   title: 'title',
   'название': 'title',
   'блюдо': 'title',
@@ -402,6 +405,10 @@ export function parseDishesCSV(text: string): CsvParseResult {
       ingredients: ingredientResult.ingredients
     };
 
+    Object.assign(dish, recipeCategories(dish), {
+      ...(record.meal_ids?.trim()?{mealIds:record.meal_ids.split('|').map(v=>mapSection(v) || v.trim()).filter(Boolean)}:{}),
+      ...(record.dish_types?.trim()?{dishTypes:record.dish_types.split('|').map(v=>v.trim()).filter(Boolean)}:{})
+    });
     const validation = validateDishInput(dish);
     if (!validation.ok) {
       validation.errors.forEach((message) => {
@@ -560,8 +567,8 @@ export function fridgeCsvTemplate(): string {
 export function dishesCsvTemplate(): string {
   const lines = [
     DISH_CSV_COLUMNS.join(','),
-    'Омлет с сыром,breakfast,яйца|3|шт;сыр|50|г;молоко|50|мл,15,"Взбить яйца с молоком;Добавить сыр;Обжарить под крышкой",Солить в самом конце,350',
-    'Салат из огурцов,lunch,огурцы|200|г;помидоры|200|г;масло|20|мл,10,"Нарезать овощи;Заправить маслом",,'
+    'Омлет с сыром,breakfast,яйца|3|шт;сыр|50|г;молоко|50|мл,15,"Взбить яйца с молоком;Добавить сыр;Обжарить под крышкой",Солить в самом конце,350,breakfast|snack,Блюдо из яиц',
+    'Салат из огурцов,lunch,огурцы|200|г;помидоры|200|г;масло|20|мл,10,"Нарезать овощи;Заправить маслом",,,lunch|dinner,Салат'
   ];
   // BOM, чтобы Excel открыл файл в UTF-8
   return `\uFEFF${lines.join('\r\n')}\r\n`;

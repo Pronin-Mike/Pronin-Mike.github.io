@@ -32,6 +32,7 @@ jobs:
 
       - name: Проверки
         run: |
+          npm run lint
           npm run typecheck
           npm test
 

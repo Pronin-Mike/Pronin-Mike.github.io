@@ -52,6 +52,8 @@ describe('recipe photo editing', () => {
   it('keeps the draft and retries the already-created recipe after upload failure', async () => {
     mocks.upload.mockRejectedValueOnce(new Error('Нет соединения'));
     setup(true);
+    fireEvent.click(screen.getByRole('button', {name:'Обед'}));
+    fireEvent.click(screen.getByRole('button', {name:'Суп'}));
     fireEvent.change(screen.getByLabelText('Название блюда'), { target: { value: 'Суп' } });
     fireEvent.change(screen.getByLabelText('Название ингредиента №1'), { target: { value: 'Картофель' } });
     fireEvent.change(screen.getByLabelText('Количество ингредиента №1'), { target: { value: '100' } });

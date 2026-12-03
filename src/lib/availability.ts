@@ -118,6 +118,10 @@ export function checkDish(
 
   for (const ingredient of dish.ingredients) {
     const need = requirements.get(fridgeKey(ingredient.name, ingredient.unit))!;
+    if (!isUnit(ingredient.unit)) {
+      missing.push({ name: ingredient.name, need, have: 0, unit: ingredient.unit, reason: 'unit' });
+      continue;
+    }
     const product = index.get(fridgeKey(ingredient.name, ingredient.unit));
 
     if (!product) {

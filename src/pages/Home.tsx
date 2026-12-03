@@ -1,36 +1,40 @@
-import { ArrowRight, BookOpen, Camera, Plus, Refrigerator, ScanLine } from 'lucide-react';
+import { useRecipeClock } from '../hooks/useRecipeClock';
+import { useMemo } from 'react';
+import DishCard from '../components/DishCard';
+import { decorateRecipes, recommendations } from '../lib/recipeCatalog';
+import { BookOpen, Camera, Plus, ScanLine } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import ShelfLifeBadge from '../components/ShelfLifeBadge';
-import { Badge, Button, Card, SectionTitle } from '../components/ui';
+import { Button, Card, SectionTitle } from '../components/ui';
 import { useCookbook } from '../hooks/useCookbook';
-import { checkDish } from '../lib/availability';
-import { getDishExpiryStatus } from '../lib/dishExpiry';
-import { formatAmount, formatTime } from '../lib/format';
+import { formatAmount } from '../lib/format';
 
 export default function Home() {
-  const { sections, dishes, fridge, fridgeIndex, expiring, expired, loading, error, reload } = useCookbook();
+  const {
+    dishes,
+    fridge,
+    priceIndex,
+    expiring,
+    expired,
+    loading,
+    error,
+    reload
+  } = useCookbook();
 
   const attention = [...expired, ...expiring].slice(0, 5);
-  const sectionNames = new Map(sections.map((section) => [section.id, section.title]));
-  const available = dishes
-    .map((dish) => ({
-      dish,
-      availability: checkDish(dish, fridgeIndex),
-      expiryStatus: getDishExpiryStatus(dish, fridgeIndex)
-    }))
-    .filter((item) => item.availability.available && item.expiryStatus !== 'expired');
-  const suggested = [...available]
-    .sort((a, b) => {
-      const aSoon = a.expiryStatus === 'today' || a.expiryStatus === 'soon' ? 0 : 1;
-      const bSoon = b.expiryStatus === 'today' || b.expiryStatus === 'soon' ? 0 : 1;
-      return aSoon - bSoon || a.dish.title.localeCompare(b.dish.title, 'ru');
-    })
-    .slice(0, 3);
-
+  const clock = useRecipeClock();
+  const items = useMemo(
+    () => decorateRecipes(dishes, fridge, priceIndex),
+    [dishes, fridge, priceIndex, clock.toDateString()]
+  );
+  const picks = recommendations(items, clock);
+  const available = items.filter((i) => i.availability.available);
   if (error && !loading) {
     return (
       <Card className="flex flex-col items-start gap-3">
-        <h1 className="font-display text-xl font-bold text-ink">Не удалось загрузить данные</h1>
+        <h1 className="font-display text-xl font-bold text-ink">
+          Не удалось загрузить данные
+        </h1>
         <p className="text-sm text-ink-soft">{error}</p>
         <Button onClick={() => void reload()}>Повторить</Button>
       </Card>
@@ -39,8 +43,16 @@ export default function Home() {
 
   const stats = [
     { label: 'Продукты', value: fridge.length, to: '/fridge' },
-    { label: 'Сроки', value: expired.length + expiring.length, to: '/fridge?sort=expiry&expiring=1' },
-    { label: 'Рецепты', value: available.length, to: '/recipes?available=1' }
+    {
+      label: 'Сроки',
+      value: expired.length + expiring.length,
+      to: '/fridge?sort=expiry&expiring=1'
+    },
+    {
+      label: 'Рецепты',
+      value: available.length,
+      to: '/recipes?availability=ready'
+    }
   ];
 
   return (
@@ -51,7 +63,8 @@ export default function Home() {
           Мой холодильник
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">
-          Запасы, сроки годности и блюда, которые можно приготовить прямо сейчас.
+          Запасы, сроки годности и блюда, которые можно приготовить прямо
+          сейчас.
         </p>
       </header>
 
@@ -62,7 +75,9 @@ export default function Home() {
             to={stat.to}
             className="min-w-0 rounded-2xl border border-cream-300 bg-white p-3 shadow-soft transition hover:border-terra-300 hover:shadow-lift focus-visible:outline-none sm:p-5"
           >
-            <span className="block truncate text-xs font-semibold text-ink-muted sm:text-sm">{stat.label}</span>
+            <span className="block truncate text-xs font-semibold text-ink-muted sm:text-sm">
+              {stat.label}
+            </span>
             <strong className="mt-1 block text-4xl font-extrabold leading-none tracking-tight text-ink sm:text-5xl">
               {loading ? '—' : stat.value}
             </strong>
@@ -93,63 +108,37 @@ export default function Home() {
       {!loading && attention.length ? (
         <Card className="p-0">
           <div className="flex items-center justify-between gap-3 border-b border-cream-300 px-4 py-3">
-            <SectionTitle count={expired.length + expiring.length}>Требуют внимания</SectionTitle>
-            <Link to="/fridge?sort=expiry&expiring=1" className="text-sm font-bold text-terra-700 hover:text-terra-600">
+            <SectionTitle count={expired.length + expiring.length}>
+              Требуют внимания
+            </SectionTitle>
+            <Link
+              to="/fridge?sort=expiry&expiring=1"
+              className="text-sm font-bold text-terra-700 hover:text-terra-600"
+            >
               Все
             </Link>
           </div>
           <ul className="divide-y divide-cream-300">
             {attention.map((item) => (
-              <li key={item.id} className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-3 sm:flex-nowrap">
-                <span className="w-full min-w-0 break-words font-semibold leading-snug text-ink sm:w-auto sm:flex-1">{item.name}</span>
+              <li
+                key={item.id}
+                className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-3 sm:flex-nowrap"
+              >
+                <span className="w-full min-w-0 break-words font-semibold leading-snug text-ink sm:w-auto sm:flex-1">
+                  {item.name}
+                </span>
                 <span className="shrink-0 text-sm tabular-nums text-ink-muted">
                   {formatAmount(item.amount)} {item.unit}
                 </span>
-                <ShelfLifeBadge expiresAt={item.expiresAt} className="max-w-full whitespace-normal" />
+                <ShelfLifeBadge
+                  expiresAt={item.expiresAt}
+                  className="max-w-full whitespace-normal"
+                />
               </li>
             ))}
           </ul>
         </Card>
       ) : null}
-
-      <section aria-label="Доступные рецепты">
-        <div className="flex items-center justify-between gap-3">
-          <SectionTitle count={available.length}>Можно приготовить</SectionTitle>
-          <Link to="/recipes?available=1" className="inline-flex items-center gap-1 text-sm font-bold text-terra-700 hover:text-terra-600">
-            Все рецепты <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
-        </div>
-        {loading ? (
-          <div className="mt-3 grid gap-3 sm:grid-cols-3">
-            {[0, 1, 2].map((item) => <div key={item} className="h-28 animate-pulse rounded-2xl bg-cream-200" />)}
-          </div>
-        ) : suggested.length ? (
-          <div className="mt-3 grid gap-3 sm:grid-cols-3">
-            {suggested.map(({ dish, expiryStatus }) => (
-              <Link
-                key={dish.id}
-                to={`/${dish.sectionId}/${dish.id}`}
-                className="flex min-h-28 flex-col rounded-2xl border border-cream-300 bg-white p-4 shadow-soft transition hover:border-terra-300 hover:shadow-lift"
-              >
-                <strong className="line-clamp-2 font-display text-base font-bold leading-snug text-ink">{dish.title}</strong>
-                <span className="mt-2 text-xs text-ink-muted">
-                  {sectionNames.get(dish.sectionId) ?? 'Рецепт'}{dish.timeMin ? ` · ${formatTime(dish.timeMin)}` : ''}
-                </span>
-                <Badge tone={expiryStatus === 'today' || expiryStatus === 'soon' ? 'warn' : 'ok'} className="mt-auto self-start">
-                  {expiryStatus === 'today' || expiryStatus === 'soon' ? 'Приготовь скорее' : 'Можно приготовить'}
-                </Badge>
-              </Link>
-            ))}
-          </div>
-        ) : (
-          <Card className="mt-3 flex items-center gap-3">
-            <Refrigerator className="size-6 shrink-0 text-terra-500" aria-hidden="true" />
-            <p className="text-sm text-ink-soft">
-              {fridge.length ? 'Пока не хватает продуктов для рецептов.' : 'Добавьте продукты, и здесь появятся подходящие рецепты.'}
-            </p>
-          </Card>
-        )}
-      </section>
 
       <Card className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div className="flex min-w-0 gap-3">
@@ -157,9 +146,12 @@ export default function Home() {
             <ScanLine className="size-5" aria-hidden="true" />
           </span>
           <div>
-            <h2 className="font-display text-lg font-bold text-ink">Добавить продукты из чека</h2>
+            <h2 className="font-display text-lg font-bold text-ink">
+              Добавить продукты из чека
+            </h2>
             <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-              Сфотографируйте чек или выберите файл, проверьте распознанные позиции и только затем добавьте их.
+              Сфотографируйте чек или выберите файл, проверьте распознанные
+              позиции и только затем добавьте их.
             </p>
           </div>
         </div>
@@ -171,6 +163,46 @@ export default function Home() {
           Сканировать чек
         </Link>
       </Card>
+      {!loading && picks.primary.length ? (
+        <section aria-label={picks.title}>
+          <div className="flex items-center justify-between gap-3">
+            <SectionTitle>{picks.title}</SectionTitle>
+            <Link
+              className="text-sm font-bold text-terra-700"
+              to={`/recipes?availability=ready${picks.meal ? '&section=' + picks.meal : ''}`}
+            >
+              Все
+            </Link>
+          </div>
+          <div className="mt-3 flex gap-3 overflow-x-auto pb-2 snap-x">
+            {picks.primary.map((item) => (
+              <div key={item.dish.id} className="w-[280px] shrink-0 snap-start">
+                <DishCard {...item} mode={3} recommendation />
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
+      {!loading && picks.urgent.length ? (
+        <section aria-label="Приготовь скорее">
+          <div className="flex items-center justify-between gap-3">
+            <SectionTitle>Приготовь скорее</SectionTitle>
+            <Link
+              className="text-sm font-bold text-terra-700"
+              to="/recipes?urgent=1"
+            >
+              Все
+            </Link>
+          </div>
+          <div className="mt-3 flex gap-3 overflow-x-auto pb-2 snap-x">
+            {picks.urgent.map((item) => (
+              <div key={item.dish.id} className="w-[280px] shrink-0 snap-start">
+                <DishCard {...item} mode={3} recommendation />
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

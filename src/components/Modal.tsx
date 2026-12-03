@@ -57,8 +57,8 @@ export default function Modal({
       if (event.key !== 'Tab' || !boxRef.current) return;
 
       const focusable = [...boxRef.current.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-      )].filter((element) => !element.hidden && element.getAttribute('aria-hidden') !== 'true');
+        'summary, a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )].filter((element) => !element.hidden && element.getAttribute('aria-hidden') !== 'true' && ![...boxRef.current!.querySelectorAll('details:not([open])')].some(details => details.contains(element) && details.querySelector('summary') !== element));
       if (!focusable.length) {
         event.preventDefault();
         boxRef.current.focus();

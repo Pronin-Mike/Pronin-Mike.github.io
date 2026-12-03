@@ -35,6 +35,10 @@ react-router-dom (HashRouter) · lucide-react · Tesseract.js · PDF.js · vites
 
 ---
 
+## Каталог рецептов — декабрь 2026
+
+Новые карточки, расширенные фильтры, десять сортировок, несколько категорий и две подборки на главной описаны в [отчёте реализации](docs/recipe-catalog-report.md). Там же — применённые миграции, контроль сохранности, RLS, результаты проверок и скриншоты. Количество порций и расчёт стоимости используют прежние модули.
+
 ## 1. Быстрый старт
 
 ```bash
@@ -46,6 +50,8 @@ cp .env.example .env.local       # Windows: copy .env.example .env.local
 npm run dev                      # http://localhost:5173
 ```
 
+Требуется Node.js 20.19+, 22.13+ либо 24+.
+
 Пользователей регистрация не создаёт: аккаунт заводится вручную в
 **Supabase → Authentication → Users → Add user**, затем вход на `/login`.
 
@@ -55,7 +61,8 @@ npm run dev                      # http://localhost:5173
 | `npm run build` | `tsc --noEmit` (строгая проверка типов) + сборка в `dist/` |
 | `npm run preview` | локальный просмотр собранного `dist/` |
 | `npm run typecheck` | только проверка типов |
-| `npm test` | 172 теста (vitest): логика + интерфейс в jsdom |
+| `npm test` | Vitest: логика и интерфейс в jsdom |
+| `npm run lint` | ESLint: TypeScript и React |
 
 Если переменные окружения не заданы, приложение не падает, а показывает экран с инструкцией
 (`ConfigNotice` в [src/App.tsx](src/App.tsx)).
@@ -353,7 +360,7 @@ Tailwind, конфигурация в [tailwind.config.js](tailwind.config.js). 
    с пометкой «Не хватает: масло 30 г».
 
 `checkDish()` возвращает `{ available, missing: [{name, need, have, unit, reason}], missingText, ready, total }`,
-где `reason` — `absent` (нет продукта), `unit` (есть, но в другой единице), `short` (мало).
+где `reason` — `absent` (нет продукта), `unit` (другая единица), `short` (мало), `expired` (просрочено).
 
 ### 3.2 Приготовление
 
@@ -424,13 +431,7 @@ Tailwind, конфигурация в [tailwind.config.js](tailwind.config.js). 
   `/fridge?expiring=1&sort=expiry` с главной сразу включает фильтр внимания и сортировку по сроку.
 * **Складывание продуктов** (диалог «Заменить / Сложить»): при сложении остаётся более ранняя
   дата, `null` не перекрывает дату.
-* **Влияние на готовку.** Просроченное **не считается отсутствующим**: `checkDish` не меняется,
-  блюдо остаётся доступным, но карточка получает красный бейдж «Просрочено: …», а после
-  `cook()` показывается предупреждающий тост «Приготовлено. Использованы просроченные
-  продукты: …» (5 секунд). Списание при этом выполняется.
-* **Рецепты.** Над фильтрами — блоки «Просрочено» (с кнопками «Выбросить» / «Выбросить всё»)
-  и «Скоро истекает» (до 5 позиций, «Показать все»). В режиме «Что приготовить» выше стоят
-  блюда, которые «спасают» больше продуктов со статусом `soon`/`today`.
+* **Каталог.** Просроченные продукты не считаются доступными. Индикатор показывает число полностью обеспеченных ингредиентов с учётом выбранных порций. «Приготовь скорее» требует пригодную партию со сроком сегодня–через 3 дня и не более двух недостающих ингредиентов. Карточка, фильтр, сортировка и главная используют `recipeCatalog.ts`.
 
 ### 3.5 Подсказки ингредиентов в форме блюда
 
@@ -455,7 +456,7 @@ Tailwind, конфигурация в [tailwind.config.js](tailwind.config.js). 
 План отдаёт `inserts` / `updates` / `deletes`, а `api.applyFridgeImport(plan)` применяет их одной RPC-транзакцией —
 предпросмотр и запись используют один и тот же объект, разойтись не могут.
 
-**Блюда из CSV** (`title,section,ingredients,time,steps,notes,calories`) — таблица «что будет добавлено»
+**Блюда из CSV** (`title,section,ingredients,time,steps,notes,calories,meal_ids,dish_types`) — таблица «что будет добавлено»
 и ошибки с номерами строк; строки с ошибками пропускаются, корректные вставляются
 по одной через `api.importDishes` (отчёт «Добавлено X блюд, ошибок Y»).
 
@@ -539,14 +540,15 @@ name,amount,unit,expires_at,total_cost,priced_amount
 срок хранения). Неверный формат даёт ошибку с номером строки. Пример:
 `public/examples/sample-fridge.csv`. Обратная операция — «Экспорт холодильника».
 
-### 5.2 Блюда: `title,section,ingredients,time,steps,notes,calories`
+### 5.2 Блюда: `title,section,ingredients,time,steps,notes,calories,meal_ids,dish_types`
 
 ```csv
-title,section,ingredients,time,steps,notes,calories
+title,section,ingredients,time,steps,notes,calories,meal_ids,dish_types
 Омлет с сыром,breakfast,яйца|3|шт;сыр|50|г;молоко|50|мл,15,"Взбить яйца;Добавить сыр;Обжарить",Солить в конце,350
 ```
 
-* `section` — `breakfast` | `lunch` | `dinner` (можно по-русски);
+* `section` — `breakfast` | `lunch` | `dinner` | `snack` (можно по-русски);
+* `meal_ids` — несколько приёмов пищи через `|`; `dish_types` — несколько названий типов блюда через `|`. Обе колонки необязательны для старых файлов: недостающие категории определяются автоматически. Для новых рецептов редактор требует обе группы.
 * `ingredients` — элементы через `;`, каждый `название|количество|единица`;
 * `steps` — шаги через `;`; `time` — минуты, можно пусто.
 * `calories` — необязательная калорийность на одну порцию, от 0 до 100 000 ккал; также принимаются заголовки `kcal`, `ккал`, `калории`, `калорийность`. Пустое поле или отсутствие колонки означает, что данных нет. Дробные значения поддерживаются с точкой или запятой (поле с запятой нужно заключить в кавычки при разделителе `,`).
@@ -558,13 +560,15 @@ title,section,ingredients,time,steps,notes,calories
 ```json
 {
   "app": "home-cookbook",
-  "version": 1,
+  "version": 3,
   "exportedAt": "2025-01-01T09:00:00.000Z",
   "fridge_items": [ … ],
   "dishes": [ … ],
   "dish_ingredients": [ … ]
 }
 ```
+
+Принимаются версии 1, 2 и 3. В версии 3 строки `dishes` сохраняют массивы `meal_ids` и `dish_types`; `restore_backup` восстанавливает их атомарно вместе с ингредиентами и ссылками на фотографии. Старые файлы автоматически получают недостающие категории.
 
 Пример: `public/examples/sample-backup.json`. Импорт генерирует новые `id`, сохраняя связи
 «блюдо → ингредиенты».
@@ -580,7 +584,7 @@ tailwind.config.js            палитра, тени, анимации, шри
 postcss.config.js             tailwind + autoprefixer
 tsconfig.json                 strict, noUnusedLocals/Parameters, types: vite/client + node
 index.html                    точка входа Vite
-.github/workflows/deploy.yml  typecheck → тесты → сборка → публикация на Pages
+.github/workflows/deploy.yml  lint → typecheck → тесты → сборка → публикация на Pages
 public/
   .nojekyll                   чтобы Pages не обрабатывал статику через Jekyll
   examples/                   sample-fridge.csv, sample-recipes.csv, sample-backup.json

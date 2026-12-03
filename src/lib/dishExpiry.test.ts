@@ -14,13 +14,13 @@ const item = (expiresAt: string | null): FridgeItem => ({
 });
 
 describe('getDishExpiryStatus', () => {
-  it('выделяет сегодня, ближайшие два дня и просроченные продукты', () => {
+  it('выделяет сегодня, ближайшие три дня и просроченные продукты', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 9, 15));
 
     expect(getDishExpiryStatus(baseDish, indexFridge([item('2026-10-15')]))).toBe('today');
     expect(getDishExpiryStatus(baseDish, indexFridge([item('2026-10-17')]))).toBe('soon');
-    expect(getDishExpiryStatus(baseDish, indexFridge([item('2026-10-18')]))).toBe('none');
+    expect(getDishExpiryStatus(baseDish, indexFridge([item('2026-10-18')]))).toBe('soon');
     expect(getDishExpiryStatus(baseDish, indexFridge([item('2026-10-14')]))).toBe('expired');
 
     vi.useRealTimers();

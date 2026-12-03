@@ -1,3 +1,4 @@
+import { MEALS, DISH_TYPES, recipeCategories } from '../lib/recipeCategories';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowDown, ArrowLeft, ArrowUp, ImagePlus, Plus, Save, Trash2 } from 'lucide-react';
@@ -6,7 +7,7 @@ import { prepareDishPhoto, uploadDishPhoto } from '../lib/dishPhotos';
 import { IngredientEditorRow } from '../components/IngredientRow';
 import { FullScreenSpinner, SkeletonRows } from '../components/Loading';
 import { useToast } from '../components/Toast';
-import { Button, Card, Field, Input, SectionTitle, Select, Textarea } from '../components/ui';
+import { Button, Card, Field, Input, SectionTitle, Textarea } from '../components/ui';
 import { useCookbook } from '../hooks/useCookbook';
 import * as api from '../lib/api';
 import { buildIngredientSuggestions, type IngredientSuggestion } from '../lib/suggestions';
@@ -24,6 +25,7 @@ function emptyIngredient(sortOrder = 0): DishIngredient {
 
 function emptyForm(sectionId: string): DishInput {
   return {
+    mealIds: [], dishTypes: [],
     title: '',
     sectionId,
     calories: null,
@@ -79,6 +81,7 @@ export default function DishEdit() {
     if (isEdit) {
       if (!existing) return;
       setForm({
+        ...recipeCategories(existing),
         title: existing.title,
         sectionId: existing.sectionId,
         calories: existing.calories ?? null,
@@ -259,20 +262,6 @@ export default function DishEdit() {
         </Field>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Раздел" htmlFor="dish-section">
-            <Select
-              id="dish-section"
-              value={form.sectionId}
-              onChange={(event) => setForm((prev) => ({ ...prev, sectionId: event.target.value }))}
-            >
-              {sections.map((section) => (
-                <option key={section.id} value={section.id}>
-                  {section.title}
-                </option>
-              ))}
-            </Select>
-          </Field>
-
           <Field label="Калорийность, ккал на порцию" hint="Необязательно" htmlFor="dish-calories">
             <Input id="dish-calories" inputMode="decimal" value={form.calories == null ? '' : String(form.calories)} placeholder="350"
               onChange={(event) => {
@@ -300,6 +289,27 @@ export default function DishEdit() {
         </div>
       </Card>
 
+      <Card className="flex flex-col gap-3">
+        <SectionTitle>Категории</SectionTitle>
+        {(['mealIds', 'dishTypes'] as const).map(group => (
+          <fieldset key={group}>
+            <legend className="mb-2 text-sm font-bold">{group === 'mealIds' ? 'Приём пищи' : 'Тип блюда'} *</legend>
+            <div className="flex flex-wrap gap-2">
+              {(group === 'mealIds' ? Object.entries(MEALS) : DISH_TYPES.map(type => [type, type])).map(([id, label]) => (
+                <button type="button" key={id} aria-pressed={(form[group] ?? []).includes(id)}
+                  className={`min-h-10 rounded-lg border px-3 text-sm ${(form[group] ?? []).includes(id) ? 'bg-terra-100 border-terra-300 text-terra-700' : 'bg-white border-cream-300 text-ink-soft'}`}
+                  onClick={() => setForm(prev => {
+                    const values = prev[group] ?? [];
+                    const next = values.includes(id) ? values.filter(value => value !== id) : [...values, id];
+                    return { ...prev, [group]: next, ...(group === 'mealIds' ? { sectionId: next[0] ?? '' } : {}) };
+                  })}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+      </Card>
       <Card className="flex flex-col gap-3">
         <SectionTitle>Фотография</SectionTitle>
         <DishPhoto path={form.imagePath === null ? null : existing?.imagePath} preview={photoPreview} title={form.title || 'Фотография блюда'} className="max-w-md rounded-2xl" />

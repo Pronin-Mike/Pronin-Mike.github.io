@@ -257,9 +257,9 @@ describe('Recipes', () => {
     vi.mocked(api.fetchProductPrices).mockResolvedValue([{ name: 'мука пшеничная', unit: 'г', unitPrice: 0.3, source: 'purchase', updatedAt: '2026-12-02T10:00:00Z' }]);
     render(<App />);
     await screen.findByText(recipe.title);
-    expect(within(cardByTitle(recipe.title)).getByText('60 ₽ / порция')).toBeTruthy();
+    expect(within(cardByTitle(recipe.title)).getByText('60 ₽')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Порций'), { target: { value: '3' } });
-    expect(within(cardByTitle(recipe.title)).getByText('60 ₽ / порция')).toBeTruthy();
+    expect(within(cardByTitle(recipe.title)).getByText('60 ₽')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Порций'), { target: { value: '1' } });
     fireEvent.click(screen.getByRole('link', { name: 'Открыть рецепт «' + recipe.title + '»' }));
     expect(await screen.findByText('Оценка: 60 ₽')).toBeTruthy();
@@ -285,8 +285,8 @@ describe('Recipes', () => {
     expect(await screen.findByText('Омлет с сыром')).toBeTruthy();
     expect(screen.getByText('Борщ')).toBeTruthy();
 
-    expect(within(cardByTitle('Омлет с сыром')).getByText('Можно приготовить')).toBeTruthy();
-    expect(within(cardByTitle('Борщ')).getByText('Не хватает ингредиентов')).toBeTruthy();
+    expect(within(cardByTitle('Омлет с сыром')).getByText('2 из 2')).toBeTruthy();
+    expect(within(cardByTitle('Борщ')).getByText('0 из 1')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Приготовить' })).toBeNull();
   });
 
@@ -295,7 +295,7 @@ describe('Recipes', () => {
     await screen.findByText('Омлет с сыром');
     expect((screen.getByLabelText('Порций') as HTMLInputElement).value).toBe('1');
     fireEvent.change(screen.getByLabelText('Порций'), { target: { value: '4' } });
-    expect(within(cardByTitle('Омлет с сыром')).getByText('Не хватает ингредиентов')).toBeTruthy();
+    expect(within(cardByTitle('Омлет с сыром')).getByText('1 из 2')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Порций'), { target: { value: '2' } });
     fireEvent.click(screen.getByRole('link', { name: 'Открыть рецепт «Омлет с сыром»' }));
     await screen.findByText('Базовый рецепт рассчитан на 1 порцию');
@@ -312,7 +312,10 @@ describe('Recipes', () => {
     render(<App />);
     await screen.findByText('Омлет с сыром');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Можно приготовить' }));
+  fireEvent.click(screen.getByRole('button', { name: /^Фильтры/ }));
+  fireEvent.click(screen.getByText('Доступность продуктов'));
+  fireEvent.click(screen.getByRole('button', { name: 'Можно приготовить' }));
+  fireEvent.click(screen.getByRole('button', {name: /Показать 1 рецептов/}));
 
     await waitFor(() => {
       expect(screen.queryByText('Борщ')).toBeNull();
@@ -1062,7 +1065,11 @@ it('restores recipe filters and scroll after opening a recipe and returning', as
   render(<App />);
   await screen.findByText('Омлет с сыром');
   fireEvent.change(screen.getByRole('textbox', { name: 'Поиск рецепта' }), { target: { value: 'Омлет' } });
+  fireEvent.click(screen.getByRole('button', { name: /^Фильтры/ }));
+  fireEvent.click(screen.getByText('Доступность продуктов'));
   fireEvent.click(screen.getByRole('button', { name: 'Можно приготовить' }));
+  fireEvent.click(screen.getByRole('button', {name: /Показать 1 рецептов/}));
+
   const listHash = window.location.hash;
   Object.defineProperty(window, 'scrollY', { configurable: true, value: 850 });
   fireEvent.scroll(window);

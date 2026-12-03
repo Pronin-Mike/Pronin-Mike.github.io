@@ -74,6 +74,14 @@ export function useCookbook(): CookbookData {
     void reload();
   }, [reload]);
 
+  // Re-entering the tab also refreshes changes made from another device/page.
+  useEffect(() => {
+    const refresh = () => { if (document.visibilityState === 'visible') void reload(); };
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => { window.removeEventListener('focus', refresh); document.removeEventListener('visibilitychange', refresh); };
+  }, [reload]);
+
   const reloadFridge = useCallback(async () => {
     try {
       const [nextFridge, nextPrices] = await Promise.all([api.fetchFridge(), api.fetchProductPrices()]);

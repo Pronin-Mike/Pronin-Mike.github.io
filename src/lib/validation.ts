@@ -1,3 +1,4 @@
+import { MEALS, DISH_TYPES } from './recipeCategories';
 /* ============================================================================
  * validation.ts — правила проверки данных формы (и CSV-импорта).
  * Одно место правды: и форма, и импорт проверяют блюдо одинаково.
@@ -18,6 +19,10 @@ export function validateDishInput(input: DishInput): ValidationResult {
   if (!title) errors.push('Укажите название блюда.');
   else if (title.length > 120) errors.push('Название блюда длиннее 120 символов.');
 
+  if (input.mealIds && !input.mealIds.length) errors.push('Выберите минимум один приём пищи.');
+  if (input.dishTypes && !input.dishTypes.length) errors.push('Выберите минимум один тип блюда.');
+  if (input.mealIds?.some(id => !Object.prototype.hasOwnProperty.call(MEALS, id))) errors.push('Неизвестный приём пищи.');
+  if (input.dishTypes?.some(type => !DISH_TYPES.includes(type))) errors.push('Неизвестный тип блюда.');
   if (!input.sectionId) errors.push('Выберите раздел.');
 
   if (input.calories != null && (!Number.isFinite(input.calories) || input.calories < 0 || input.calories > 100000)) {

@@ -1,0 +1,592 @@
+[
+  {
+    "id": "e8b654ea-9114-449e-aa9b-866f65691256",
+    "title": "Банановые панкейки",
+    "mealIds": [
+      "breakfast",
+      "snack"
+    ],
+    "dishTypes": [
+      "Блины и оладьи"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "22039de2-54ac-499a-96dc-05dec0c3958b",
+    "title": "Бельгийские вафли с ягодами",
+    "mealIds": [
+      "breakfast",
+      "snack"
+    ],
+    "dishTypes": [
+      "Выпечка"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "84d49dde-518b-4119-bbff-9b88a489f3cb",
+    "title": "Бефстроганов с макаронами",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Паста"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "9c9f6211-d5ef-43f7-910e-bba3d6c87954",
+    "title": "Блины на молоке",
+    "mealIds": [
+      "breakfast",
+      "snack"
+    ],
+    "dishTypes": [
+      "Блины и оладьи"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "e1682dd8-a232-4fdc-8b23-3c80ce6e3a7d",
+    "title": "Борщ",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Суп"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "560627b1-6946-4c1f-85e4-f52f17738199",
+    "title": "Гороховый суп с копчёностями",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Суп"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "dba7c1bf-e315-45bc-9633-63ab0f68e190",
+    "title": "Горячие бутерброды с ветчиной и сыром",
+    "mealIds": [
+      "breakfast",
+      "snack"
+    ],
+    "dishTypes": [
+      "Бутерброд"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "7d8a4070-9a6f-4fa1-a15c-d70ff785da84",
+    "title": "Гренки с яйцом и молоком",
+    "mealIds": [
+      "breakfast",
+      "snack"
+    ],
+    "dishTypes": [
+      "Бутерброд"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "7896ec66-d42f-419b-af3b-31ac139e5c12",
+    "title": "Гречка с гуляшом",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Основное блюдо"
+    ],
+    "needsReview": true
+  },
+  {
+    "id": "b6358afc-0a0b-4db9-8e13-3aafe97d1d4f",
+    "title": "Грибной крем-суп",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Суп"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "80bd71c0-dafa-48b7-9c0c-6ec51a95749f",
+    "title": "Жареная картошка с грибами",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Основное блюдо"
+    ],
+    "needsReview": true
+  },
+  {
+    "id": "66e63f0b-ad05-4c81-bcd0-e5f604ba1fd8",
+    "title": "Запечённая курица с картофелем",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Основное блюдо"
+    ],
+    "needsReview": true
+  },
+  {
+    "id": "815a7c45-9ea6-45f3-be74-a3595d6920c4",
+    "title": "Запечённые яйца со сливками и сыром",
+    "mealIds": [
+      "breakfast"
+    ],
+    "dishTypes": [
+      "Блюдо из яиц"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "b8d88a39-dd36-44f0-a4ac-9f19524b3fa7",
+    "title": "Картофельная запеканка с фаршем",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Основное блюдо"
+    ],
+    "needsReview": true
+  },
+  {
+    "id": "6b5fe29a-159f-49f0-8736-0ebf491803cc",
+    "title": "Картофельное пюре с котлетами",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Основное блюдо"
+    ],
+    "needsReview": true
+  },
+  {
+    "id": "18cb95c3-3ad9-4a2d-9a96-f4e6868771e0",
+    "title": "Конвертики из лаваша с яйцом и сыром",
+    "mealIds": [
+      "breakfast"
+    ],
+    "dishTypes": [
+      "Основное блюдо"
+    ],
+    "needsReview": true
+  },
+  {
+    "id": "59408122-5e4f-4650-bb69-0db41bbbcb14",
+    "title": "Куриные отбивные с булгуром",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Основное блюдо"
+    ],
+    "needsReview": true
+  },
+  {
+    "id": "047b45f8-cea4-43f2-897a-ee773b84847b",
+    "title": "Куриный суп с вермишелью",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Суп"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "46729dae-8f00-4542-8739-ba645f187cf4",
+    "title": "Курица в сливочном соусе с рисом",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Основное блюдо"
+    ],
+    "needsReview": true
+  },
+  {
+    "id": "a81acfca-dc3f-41ce-8082-70f90acc1588",
+    "title": "Ленивые вареники со сметаной",
+    "mealIds": [
+      "breakfast"
+    ],
+    "dishTypes": [
+      "Пельмени и вареники"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "6f500537-d471-4dbc-9fd2-4e99a05a002b",
+    "title": "Ленивые голубцы",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Основное блюдо"
+    ],
+    "needsReview": true
+  },
+  {
+    "id": "6b515a97-3800-43da-81bf-43f76a1df2c5",
+    "title": "Макароны по-флотски",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Паста"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "e76949d6-79ea-4c13-ad97-b8b4c09b6ca4",
+    "title": "Манная каша на молоке с ягодами",
+    "mealIds": [
+      "breakfast"
+    ],
+    "dishTypes": [
+      "Каша"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "61bb3ef4-8f90-4b53-9851-5fb27f86b40d",
+    "title": "Мясо по-французски",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Основное блюдо"
+    ],
+    "needsReview": true
+  },
+  {
+    "id": "9f1c1869-6019-4ab0-b814-d2e7acff23e1",
+    "title": "Овощное рагу с мясом",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Основное блюдо"
+    ],
+    "needsReview": true
+  },
+  {
+    "id": "16aad862-9a91-4798-8b7d-6138f362887f",
+    "title": "Овсяная каша на молоке",
+    "mealIds": [
+      "breakfast"
+    ],
+    "dishTypes": [
+      "Каша"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "6fc2a382-9d24-4929-b57d-0908e0428fed",
+    "title": "Омлет с сыром",
+    "mealIds": [
+      "breakfast"
+    ],
+    "dishTypes": [
+      "Блюдо из яиц"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "b1c2cc99-3228-4c02-a35e-29534ee892f0",
+    "title": "Плов со свининой",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Основное блюдо"
+    ],
+    "needsReview": true
+  },
+  {
+    "id": "1d4d0e40-be77-4924-b78c-89b877a7971f",
+    "title": "Пшённая каша с тыквой",
+    "mealIds": [
+      "breakfast"
+    ],
+    "dishTypes": [
+      "Каша"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "fa01fdba-6479-457f-86ea-8f6b0b1438fd",
+    "title": "Пышные оладьи на кефире",
+    "mealIds": [
+      "breakfast",
+      "snack"
+    ],
+    "dishTypes": [
+      "Блины и оладьи"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "61e3daf0-56ff-4ad7-8465-15568368fbf6",
+    "title": "Рассольник",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Суп"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "c9a4fcfd-45a5-491d-b7f7-8c3faf5b498e",
+    "title": "Рис с курицей и овощами по-азиатски",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Основное блюдо"
+    ],
+    "needsReview": true
+  },
+  {
+    "id": "e995714d-d00d-43f0-8a9b-7f847619e572",
+    "title": "Рисовая молочная каша",
+    "mealIds": [
+      "breakfast"
+    ],
+    "dishTypes": [
+      "Каша"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "afaf56b7-f831-4174-8112-dfe8365eb778",
+    "title": "Рыба, запечённая в духовке",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Основное блюдо"
+    ],
+    "needsReview": true
+  },
+  {
+    "id": "87f4746c-43c0-4cee-bc89-25db742be53a",
+    "title": "Салат с курицей и фасолью",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Салат"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "3a091560-bb33-4e39-a359-d9a8424efc4c",
+    "title": "Солянка мясная",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Суп"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "70fea323-18dd-42e0-985d-a85873836720",
+    "title": "Спагетти болоньезе",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Паста"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "47a215ad-01e3-459b-a225-8bd0108b466b",
+    "title": "Сырники со сметаной",
+    "mealIds": [
+      "breakfast",
+      "snack"
+    ],
+    "dishTypes": [
+      "Блины и оладьи"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "ae8355af-ac70-4b15-b5bd-eaf5f2a9a60a",
+    "title": "Сырный суп с курицей",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Суп"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "f6a9ab89-fa10-4ea8-9f3d-27539b2d2ecf",
+    "title": "Сэндвич с яйцом, сыром и помидором",
+    "mealIds": [
+      "breakfast",
+      "snack"
+    ],
+    "dishTypes": [
+      "Бутерброд"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "ea78b2f2-8085-4333-93fc-fb02633b2b40",
+    "title": "Творог с бананом, ягодами и мёдом",
+    "mealIds": [
+      "breakfast",
+      "snack"
+    ],
+    "dishTypes": [
+      "Десерт"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "7212ae47-bfc6-49ff-bfc2-84c1efb82593",
+    "title": "Творожная запеканка",
+    "mealIds": [
+      "breakfast",
+      "snack"
+    ],
+    "dishTypes": [
+      "Десерт"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "e84f58a2-098d-49dd-9520-13aba3187e66",
+    "title": "Тефтели с рисом в томатном соусе",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Основное блюдо"
+    ],
+    "needsReview": true
+  },
+  {
+    "id": "14d3cde8-2e44-4285-8cbc-045af99989fc",
+    "title": "Тушёная капуста с сосисками",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Основное блюдо"
+    ],
+    "needsReview": true
+  },
+  {
+    "id": "d6784b9d-31f8-465e-b0e9-735b8b5fdd32",
+    "title": "Уха из белой рыбы",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Суп"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "a1c3fba4-1d6e-4e29-852c-ffde2a26ae68",
+    "title": "Фаршированные перцы",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Основное блюдо"
+    ],
+    "needsReview": true
+  },
+  {
+    "id": "315f2fef-d281-4598-a163-86861addaa50",
+    "title": "Чечевичный суп",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Суп"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "838b5abb-31d0-41d0-aa88-94d767b84c3e",
+    "title": "Шакшука",
+    "mealIds": [
+      "breakfast"
+    ],
+    "dishTypes": [
+      "Блюдо из яиц"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "6444c01b-cfcf-445e-9611-2bec86c1c782",
+    "title": "Щи из свежей капусты",
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "dishTypes": [
+      "Суп"
+    ],
+    "needsReview": false
+  },
+  {
+    "id": "c1168793-19cf-46a0-b16e-89a2b5ea6b06",
+    "title": "Яичница-глазунья",
+    "mealIds": [
+      "breakfast"
+    ],
+    "dishTypes": [
+      "Блюдо из яиц"
+    ],
+    "needsReview": false
+  }
+]

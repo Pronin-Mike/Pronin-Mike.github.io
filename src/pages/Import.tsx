@@ -25,7 +25,7 @@ function describeBackup(file: Partial<BackupFile>): string {
 
 function backupValidationError(file: Partial<BackupFile>): string | null {
   if (file.app !== 'home-cookbook') return 'Файл создан другим приложением или повреждён.';
-  if (file.version !== 2) return `Версия резервной копии ${String(file.version ?? 'не указана')} не поддерживается.`;
+  if (file.version !== 1 && file.version !== 2 && file.version !== 3) return `Версия резервной копии ${String(file.version ?? 'не указана')} не поддерживается.`;
   if (!Array.isArray(file.fridge_items) || !Array.isArray(file.dishes) || !Array.isArray(file.dish_ingredients)) {
     return 'В резервной копии отсутствуют обязательные разделы данных.';
   }

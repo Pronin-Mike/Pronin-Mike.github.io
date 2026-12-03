@@ -1,3 +1,4 @@
+import { recipeCategories } from './recipeCategories';
 import type { CookUsageInput } from './cookingUsage';
 /* ============================================================================
  * api.ts — ВСЕ обращения к Supabase собраны здесь.
@@ -147,6 +148,7 @@ export function normalizeIngredients(raw: unknown): DishIngredient[] {
   return value
     .map((item, index): DishIngredient => {
       const record = (typeof item === 'object' && item !== null ? item : {}) as Record<string, unknown>;
+      if (!isUnit(record.unit)) throw new Error('Неизвестная единица измерения ингредиента. Допустимы г, мл и шт.');
       const amount = Number(record.amount);
       const sortOrder = Number(record.sort_order);
       return {
@@ -166,6 +168,9 @@ function toDish(row: DishRow, ingredients: DishIngredient[]): Dish {
     id: row.id,
     title: row.title,
     sectionId: row.section_id,
+    mealIds: row.meal_ids,
+    dishTypes: row.dish_types,
+    createdAt: row.created_at,
     calories: typeof row.calories === 'number' ? row.calories : null,
     timeMin: typeof row.time_min === 'number' ? row.time_min : null,
     steps: Array.isArray(row.steps) ? row.steps.filter((step) => typeof step === 'string') : [],
@@ -180,6 +185,9 @@ function toDishFromFull(row: DishFullRow): Dish {
     id: row.id,
     title: row.title,
     sectionId: row.section_id,
+    mealIds: row.meal_ids,
+    dishTypes: row.dish_types,
+    createdAt: row.created_at,
     calories: typeof row.calories === 'number' ? row.calories : null,
     timeMin: typeof row.time_min === 'number' ? row.time_min : null,
     steps: Array.isArray(row.steps) ? row.steps.filter((step) => typeof step === 'string') : [],
@@ -593,6 +601,8 @@ function toDishPayload(input: DishInput): DishInsert {
     ...(input.imagePath !== undefined ? { image_path: input.imagePath } : {}),
     title: input.title.trim(),
     section_id: input.sectionId,
+    meal_ids: recipeCategories(input).mealIds,
+    dish_types: recipeCategories(input).dishTypes,
     ...(input.calories !== undefined ? { calories: input.calories } : {}),
     time_min: input.timeMin,
     steps: input.steps.map((step) => step.trim()).filter(Boolean),
@@ -702,7 +712,7 @@ export async function exportBackup(): Promise<BackupFile> {
 
   return {
     app: 'home-cookbook',
-    version: 2,
+    version: 3,
     exportedAt: new Date().toISOString(),
     fridge_items: fridge.data ?? [],
     dishes: dishes.data ?? [],
@@ -763,6 +773,9 @@ export async function importBackup(
     restoredDishes.push({
       title,
       section_id: row.section_id,
+      meal_ids: row.meal_ids,
+      dish_types: row.dish_types,
+      image_path: row.image_path ?? null,
       calories: typeof row.calories === 'number' ? row.calories : null,
       time_min: typeof row.time_min === 'number' && Number.isInteger(row.time_min) ? row.time_min : null,
       steps: Array.isArray(row.steps) ? row.steps.filter((step) => typeof step === 'string') : [],

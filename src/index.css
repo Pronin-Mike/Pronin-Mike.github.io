@@ -52,3 +52,12 @@
     transition-duration: 0.001ms !important;
   }
 }
+.filter-section { border-top: 1px solid #e3e7e2; padding: 12px 0; }
+.filter-section summary { cursor: pointer; min-height: 36px; font-size: 14px; font-weight: 600; }
+.filter-section summary:focus-visible { outline: 2px solid #53745D; outline-offset: 3px; }
+input[type="range"],input[type="checkbox"] { accent-color: #53745D; }
+.dual-range { position: relative; height: 36px; }
+.dual-range-track { position: absolute; top: 16px; height: 4px; background: #DDE9DE; width: 100%; border-radius: 4px; }
+.dual-range input { appearance: none; position: absolute; width: 100%; margin: 0; top: 6px; height: 24px; background: transparent; pointer-events: none; }
+.dual-range input::-webkit-slider-thumb { appearance: none; pointer-events: auto; height: 24px; width: 24px; border-radius: 50%; background: #53745D; border: 2px solid white; cursor: grab; }
+.dual-range input::-moz-range-thumb { pointer-events: auto; height: 20px; width: 20px; border-radius: 50%; background: #53745D; border: 2px solid white; }

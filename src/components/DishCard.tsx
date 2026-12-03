@@ -1,66 +1,138 @@
-import CaloriesBadge from './CaloriesBadge';
+import { Clock, Flame, Wallet } from 'lucide-react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import DishPhoto from './DishPhoto';
 import { formatCost, type CostEstimate } from '../lib/pricing';
-import { Clock } from 'lucide-react';
-import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import type { Availability, Dish, FridgeItem } from '../lib/types';
-import { fridgeKey } from '../lib/availability';
-import { formatTime, sectionEmoji } from '../lib/format';
-import { getExpiryStatus } from '../lib/shelfLife';
-import type { DishExpiryStatus } from '../lib/dishExpiry';
+import { visibleCategoryTags } from '../lib/recipeCategories';
+import type { Availability, Dish } from '../lib/types';
 import { cn } from './ui';
-
 export type RecipeCardMode = 1 | 3;
-
 export interface DishCardProps {
   dish: Dish;
   availability: Availability;
   portionCost: CostEstimate;
-  fridgeIndex: Map<string, FridgeItem>;
-  expiryStatus: DishExpiryStatus;
   mode: RecipeCardMode;
-  sectionTitle?: string;
+  urgent?: { name: string; days: number } | null;
+  recommendation?: boolean;
 }
-
-export default function DishCard({ dish, availability, portionCost, fridgeIndex, expiryStatus, mode, sectionTitle }: DishCardProps) {
-  const [searchParams] = useSearchParams();
-  const location = useLocation();
-  const servings = searchParams.get('servings');
-  const href = `/${dish.sectionId}/${dish.id}${servings ? `?servings=${encodeURIComponent(servings)}` : ''}`;
-  const expiredNames = dish.ingredients
-    .map((ingredient) => fridgeIndex.get(fridgeKey(ingredient.name, ingredient.unit)))
-    .filter((item): item is FridgeItem => Boolean(item))
-    .filter((item) => getExpiryStatus(item.expiresAt) === 'expired')
-    .map((item) => item.name);
-  const expired = expiredNames.length > 0;
-  const soon = availability.available && (expiryStatus === 'soon' || expiryStatus === 'today');
-  const status = expired ? 'Есть просроченный продукт' : soon ? 'Приготовь скорее' : availability.available ? 'Можно приготовить' : 'Не хватает ингредиентов';
-  const tone = expired ? 'text-berry-700 bg-berry-50' : soon ? 'text-honey-700 bg-honey-50' : availability.available ? 'text-green-700 bg-green-50' : 'text-ink-soft bg-cream-200';
-
+export function AvailabilityBar({
+  availability: a
+}: {
+  availability: Availability;
+}) {
+  const color =
+    a.missing.length === 0
+      ? '#53745D'
+      : a.missing.length <= 2
+        ? '#C5A052'
+        : '#A4ADA7';
   return (
-    <article className={cn('group relative overflow-hidden rounded-2xl border border-cream-300 bg-white shadow-soft transition hover:-translate-y-0.5 hover:border-terra-200 hover:shadow-lift', mode === 1 ? 'grid grid-cols-[110px_1fr] sm:grid-cols-[minmax(150px,240px)_1fr]' : 'flex h-full flex-col')}>
+    <div className="mt-3 flex items-center gap-2 text-xs text-ink-muted">
+      <div
+        role="progressbar"
+        aria-label="Обеспеченность ингредиентами"
+        aria-valuemin={0}
+        aria-valuemax={a.total || 1}
+        aria-valuenow={a.ready}
+        className="h-1.5 min-w-8 flex-1 overflow-hidden rounded-full bg-cream-200"
+      >
+        <div
+          className="h-full rounded-full"
+          style={{
+            width: `${a.total ? (a.ready / a.total) * 100 : 0}%`,
+            backgroundColor: color
+          }}
+        />
+      </div>
+      <span className="shrink-0 tabular-nums">
+        {a.ready} из {a.total}
+      </span>
+    </div>
+  );
+}
+export default function DishCard({
+  dish,
+  availability,
+  portionCost,
+  mode,
+  urgent,
+  recommendation = false
+}: DishCardProps) {
+  const [params] = useSearchParams(),
+    location = useLocation(),
+    servings = params.get('servings');
+  const href = `/${dish.sectionId}/${dish.id}${servings ? `?servings=${encodeURIComponent(servings)}` : ''}`;
+  return (
+    <article
+      className={cn(
+        'group relative min-w-0 overflow-hidden rounded-2xl border border-cream-300 bg-white shadow-soft',
+        mode === 1
+          ? 'grid grid-cols-[76px_minmax(0,1fr)] min-[361px]:grid-cols-[88px_minmax(0,1fr)] sm:grid-cols-[200px_minmax(0,1fr)]'
+          : 'flex h-full flex-col'
+      )}
+    >
       <Link
         to={href}
-        state={location.pathname === '/recipes' ? { recipesReturnTo: `${location.pathname}${location.search}` } : undefined}
+        state={
+          location.pathname === '/recipes'
+            ? { recipesReturnTo: `${location.pathname}${location.search}` }
+            : undefined
+        }
         aria-label={`Открыть рецепт «${dish.title}»`}
-        className="absolute inset-0 z-10 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terra-500 focus-visible:ring-inset"
+        className="absolute inset-0 z-10 rounded-2xl focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-terra-500"
       />
-      <DishPhoto path={dish.imagePath} title={dish.title} fill={mode === 1} className={mode === 1 ? 'self-stretch' : 'self-start'} />
-      <div className={cn('flex min-w-0 flex-1 flex-col p-4', mode === 1 && 'sm:p-5')}>
-        <div className="min-w-0">
-          <h2 className="line-clamp-2 font-display text-[17px] font-extrabold leading-snug text-ink transition-colors group-hover:text-terra-700">{dish.title}</h2>
-          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
-            {dish.timeMin ? <span className="inline-flex items-center gap-1"><Clock className="size-3.5" />{formatTime(dish.timeMin)}</span> : null}
-            <span className="font-bold tabular-nums text-terra-700" title="Стоимость одной порции">{formatCost(portionCost)} / порция</span>
+      <div className={cn('relative min-h-32', mode === 1 && 'h-full')}>
+        <DishPhoto
+          path={dish.imagePath}
+          title={dish.title}
+          fill={mode === 1}
+          className={mode === 1 ? 'h-full' : 'w-full'}
+        />
+        {urgent ? (
+          <span className="absolute left-2 top-2 max-w-[calc(100%-1rem)] rounded-md bg-honey-100 px-2 py-1 text-[10px] font-semibold text-honey-700">
+            Приготовь скорее
+          </span>
+        ) : null}
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col p-3 sm:p-4 [container-type:inline-size]">
+        <h2 className="line-clamp-2 break-words text-base font-extrabold leading-snug text-ink">
+          {dish.title}
+        </h2>
+        <p
+          className="mt-2 flex items-center gap-[.2em] whitespace-nowrap text-[clamp(9px,4.7cqi,12px)] tabular-nums text-ink-muted"
+          title="Калорийность и стоимость одной порции"
+        >
+          <Clock className="size-[1em] shrink-0" />
+          {dish.timeMin ?? '—'} мин<span>·</span>
+          <Flame className="size-[1em] shrink-0" />
+          {dish.calories ?? '—'} ккал<span>·</span>
+          <Wallet className="size-[1em] shrink-0" />
+          <span>{formatCost(portionCost)}</span>
+        </p>
+        {!recommendation || !availability.available ? (
+          <AvailabilityBar availability={availability} />
+        ) : null}
+        {!recommendation ? (
+          <div className="mt-auto flex flex-wrap gap-1 pt-3">
+            {visibleCategoryTags(dish).map((t) => (
+              <span
+                key={t}
+                className="rounded-md bg-cream-100 px-1.5 py-1 text-[10px] text-ink-muted"
+              >
+                {t}
+              </span>
+            ))}
+          </div>
+        ) : null}
+        {recommendation && urgent ? (
+          <p className="mt-3 text-xs text-ink-soft">
+            {urgent.name} —{' '}
+            {urgent.days === 0
+              ? 'срок истекает сегодня'
+              : urgent.days === 1
+                ? 'остался 1 день'
+                : `осталось ${urgent.days} дня`}
           </p>
-        </div>
-        <span className={cn('mt-3 w-fit rounded-full px-2.5 py-1 text-[11px] font-extrabold', tone)}>{status}</span>
-        {!availability.available && !expired ? <p className="mt-2 line-clamp-1 text-xs text-ink-muted">Не хватает: {availability.missingText}</p> : null}
-        {expired ? <p className="mt-2 line-clamp-1 text-xs text-berry-700">Просрочено: {[...new Set(expiredNames)].join(', ')}</p> : null}
-        <div className="mt-auto flex items-center justify-between gap-3 pt-4">
-          <CaloriesBadge calories={dish.calories} />
-          <span className="truncate text-xs font-bold text-ink-muted">{sectionEmoji(dish.sectionId)} {sectionTitle ?? dish.sectionId}</span>
-        </div>
+        ) : null}
       </div>
     </article>
   );
