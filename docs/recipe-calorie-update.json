@@ -1,0 +1,3004 @@
+[
+  {
+    "id": "e8b654ea-9114-449e-aa9b-866f65691256",
+    "title": "Банановые панкейки",
+    "beforeCalories": null,
+    "calories": 555,
+    "calculated": true,
+    "unroundedKcal": 556.21,
+    "beforeMeals": [
+      "breakfast",
+      "snack"
+    ],
+    "mealIds": [
+      "breakfast",
+      "snack"
+    ],
+    "parts": [
+      {
+        "name": "Банан",
+        "amount": 100,
+        "unit": "г",
+        "grams": 100,
+        "kcal": 89
+      },
+      {
+        "name": "Яйцо",
+        "amount": 1,
+        "unit": "шт",
+        "grams": 50,
+        "kcal": 71.5
+      },
+      {
+        "name": "Молоко",
+        "amount": 50,
+        "unit": "мл",
+        "grams": 51.5,
+        "kcal": 30.9
+      },
+      {
+        "name": "Мука пшеничная",
+        "amount": 65,
+        "unit": "г",
+        "grams": 65,
+        "kcal": 236.6
+      },
+      {
+        "name": "Разрыхлитель",
+        "amount": 3,
+        "unit": "г",
+        "grams": 3,
+        "kcal": 1.59
+      },
+      {
+        "name": "Соль",
+        "amount": 1,
+        "unit": "г",
+        "grams": 1,
+        "kcal": 0
+      },
+      {
+        "name": "Масло растительное",
+        "amount": 5,
+        "unit": "мл",
+        "grams": 4.6000000000000005,
+        "kcal": 41.4
+      },
+      {
+        "name": "Малина",
+        "amount": 20,
+        "unit": "г",
+        "grams": 20,
+        "kcal": 10.4
+      },
+      {
+        "name": "Голубика",
+        "amount": 20,
+        "unit": "г",
+        "grams": 20,
+        "kcal": 11.4
+      },
+      {
+        "name": "Клубника",
+        "amount": 20,
+        "unit": "г",
+        "grams": 20,
+        "kcal": 6.4
+      },
+      {
+        "name": "Мёд",
+        "amount": 8,
+        "unit": "г",
+        "grams": 8,
+        "kcal": 24.32
+      },
+      {
+        "name": "Грецкий орех",
+        "amount": 5,
+        "unit": "г",
+        "grams": 5,
+        "kcal": 32.7
+      }
+    ]
+  },
+  {
+    "id": "22039de2-54ac-499a-96dc-05dec0c3958b",
+    "title": "Бельгийские вафли с ягодами",
+    "beforeCalories": null,
+    "calories": 600,
+    "calculated": true,
+    "unroundedKcal": 602.05,
+    "beforeMeals": [
+      "breakfast",
+      "snack"
+    ],
+    "mealIds": [
+      "breakfast",
+      "snack"
+    ],
+    "parts": [
+      {
+        "name": "Мука пшеничная",
+        "amount": 75,
+        "unit": "г",
+        "grams": 75,
+        "kcal": 273
+      },
+      {
+        "name": "Молоко",
+        "amount": 70,
+        "unit": "мл",
+        "grams": 72.10000000000001,
+        "kcal": 43.26
+      },
+      {
+        "name": "Яйцо",
+        "amount": 1,
+        "unit": "шт",
+        "grams": 50,
+        "kcal": 71.5
+      },
+      {
+        "name": "Масло сливочное",
+        "amount": 15,
+        "unit": "г",
+        "grams": 15,
+        "kcal": 112.5
+      },
+      {
+        "name": "Сахар",
+        "amount": 10,
+        "unit": "г",
+        "grams": 10,
+        "kcal": 40
+      },
+      {
+        "name": "Разрыхлитель",
+        "amount": 3,
+        "unit": "г",
+        "grams": 3,
+        "kcal": 1.59
+      },
+      {
+        "name": "Соль",
+        "amount": 1,
+        "unit": "г",
+        "grams": 1,
+        "kcal": 0
+      },
+      {
+        "name": "Клубника",
+        "amount": 25,
+        "unit": "г",
+        "grams": 25,
+        "kcal": 8
+      },
+      {
+        "name": "Малина",
+        "amount": 20,
+        "unit": "г",
+        "grams": 20,
+        "kcal": 10.4
+      },
+      {
+        "name": "Голубика",
+        "amount": 20,
+        "unit": "г",
+        "grams": 20,
+        "kcal": 11.4
+      },
+      {
+        "name": "Мёд",
+        "amount": 10,
+        "unit": "г",
+        "grams": 10,
+        "kcal": 30.4
+      }
+    ]
+  },
+  {
+    "id": "84d49dde-518b-4119-bbff-9b88a489f3cb",
+    "title": "Бефстроганов с макаронами",
+    "beforeCalories": 765,
+    "calories": 765,
+    "calculated": false,
+    "unroundedKcal": null,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "parts": []
+  },
+  {
+    "id": "9c9f6211-d5ef-43f7-910e-bba3d6c87954",
+    "title": "Блины на молоке",
+    "beforeCalories": null,
+    "calories": 570,
+    "calculated": true,
+    "unroundedKcal": 572.18,
+    "beforeMeals": [
+      "breakfast",
+      "snack"
+    ],
+    "mealIds": [
+      "breakfast",
+      "snack"
+    ],
+    "parts": [
+      {
+        "name": "Молоко",
+        "amount": 180,
+        "unit": "мл",
+        "grams": 185.4,
+        "kcal": 111.24
+      },
+      {
+        "name": "Яйцо",
+        "amount": 1,
+        "unit": "шт",
+        "grams": 50,
+        "kcal": 71.5
+      },
+      {
+        "name": "Мука пшеничная",
+        "amount": 80,
+        "unit": "г",
+        "grams": 80,
+        "kcal": 291.2
+      },
+      {
+        "name": "Сахар",
+        "amount": 8,
+        "unit": "г",
+        "grams": 8,
+        "kcal": 32
+      },
+      {
+        "name": "Масло растительное",
+        "amount": 8,
+        "unit": "мл",
+        "grams": 7.36,
+        "kcal": 66.24
+      },
+      {
+        "name": "Соль",
+        "amount": 1,
+        "unit": "г",
+        "grams": 1,
+        "kcal": 0
+      }
+    ]
+  },
+  {
+    "id": "e1682dd8-a232-4fdc-8b23-3c80ce6e3a7d",
+    "title": "Борщ",
+    "beforeCalories": null,
+    "calories": 465,
+    "calculated": true,
+    "unroundedKcal": 465.07,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch"
+    ],
+    "parts": [
+      {
+        "name": "Свинина",
+        "amount": 90,
+        "unit": "г",
+        "grams": 90,
+        "kcal": 194.4
+      },
+      {
+        "name": "Свёкла",
+        "amount": 80,
+        "unit": "г",
+        "grams": 80,
+        "kcal": 34.4
+      },
+      {
+        "name": "Капуста белокочанная",
+        "amount": 70,
+        "unit": "г",
+        "grams": 70,
+        "kcal": 17.5
+      },
+      {
+        "name": "Картофель",
+        "amount": 90,
+        "unit": "г",
+        "grams": 90,
+        "kcal": 69.3
+      },
+      {
+        "name": "Морковь",
+        "amount": 30,
+        "unit": "г",
+        "grams": 30,
+        "kcal": 12.3
+      },
+      {
+        "name": "Лук репчатый",
+        "amount": 30,
+        "unit": "г",
+        "grams": 30,
+        "kcal": 12
+      },
+      {
+        "name": "Томатная паста",
+        "amount": 15,
+        "unit": "г",
+        "grams": 15,
+        "kcal": 12.3
+      },
+      {
+        "name": "Масло растительное",
+        "amount": 8,
+        "unit": "мл",
+        "grams": 7.36,
+        "kcal": 66.24
+      },
+      {
+        "name": "Чеснок",
+        "amount": 3,
+        "unit": "г",
+        "grams": 3,
+        "kcal": 4.47
+      },
+      {
+        "name": "Уксус 9%",
+        "amount": 3,
+        "unit": "мл",
+        "grams": 3,
+        "kcal": 0.96
+      },
+      {
+        "name": "Соль",
+        "amount": 2,
+        "unit": "г",
+        "grams": 2,
+        "kcal": 0
+      },
+      {
+        "name": "Сметана",
+        "amount": 20,
+        "unit": "г",
+        "grams": 20,
+        "kcal": 41.2
+      }
+    ]
+  },
+  {
+    "id": "560627b1-6946-4c1f-85e4-f52f17738199",
+    "title": "Гороховый суп с копчёностями",
+    "beforeCalories": null,
+    "calories": 650,
+    "calculated": true,
+    "unroundedKcal": 650.9,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch"
+    ],
+    "parts": [
+      {
+        "name": "Горох колотый",
+        "amount": 60,
+        "unit": "г",
+        "grams": 60,
+        "kcal": 218.4
+      },
+      {
+        "name": "Грудинка копчёная",
+        "amount": 70,
+        "unit": "г",
+        "grams": 70,
+        "kcal": 297.5
+      },
+      {
+        "name": "Картофель",
+        "amount": 90,
+        "unit": "г",
+        "grams": 90,
+        "kcal": 69.3
+      },
+      {
+        "name": "Морковь",
+        "amount": 30,
+        "unit": "г",
+        "grams": 30,
+        "kcal": 12.3
+      },
+      {
+        "name": "Лук репчатый",
+        "amount": 30,
+        "unit": "г",
+        "grams": 30,
+        "kcal": 12
+      },
+      {
+        "name": "Масло растительное",
+        "amount": 5,
+        "unit": "мл",
+        "grams": 4.6000000000000005,
+        "kcal": 41.4
+      },
+      {
+        "name": "Соль",
+        "amount": 1,
+        "unit": "г",
+        "grams": 1,
+        "kcal": 0
+      }
+    ]
+  },
+  {
+    "id": "dba7c1bf-e315-45bc-9633-63ab0f68e190",
+    "title": "Горячие бутерброды с ветчиной и сыром",
+    "beforeCalories": null,
+    "calories": 465,
+    "calculated": true,
+    "unroundedKcal": 466.3,
+    "beforeMeals": [
+      "breakfast",
+      "snack"
+    ],
+    "mealIds": [
+      "breakfast",
+      "snack"
+    ],
+    "parts": [
+      {
+        "name": "Хлеб",
+        "amount": 80,
+        "unit": "г",
+        "grams": 80,
+        "kcal": 209.6
+      },
+      {
+        "name": "Ветчина",
+        "amount": 50,
+        "unit": "г",
+        "grams": 50,
+        "kcal": 82
+      },
+      {
+        "name": "Сыр",
+        "amount": 40,
+        "unit": "г",
+        "grams": 40,
+        "kcal": 137.2
+      },
+      {
+        "name": "Масло сливочное",
+        "amount": 5,
+        "unit": "г",
+        "grams": 5,
+        "kcal": 37.5
+      }
+    ]
+  },
+  {
+    "id": "7d8a4070-9a6f-4fa1-a15c-d70ff785da84",
+    "title": "Гренки с яйцом и молоком",
+    "beforeCalories": null,
+    "calories": 390,
+    "calculated": true,
+    "unroundedKcal": 392,
+    "beforeMeals": [
+      "breakfast",
+      "snack"
+    ],
+    "mealIds": [
+      "breakfast",
+      "snack"
+    ],
+    "parts": [
+      {
+        "name": "Хлеб",
+        "amount": 80,
+        "unit": "г",
+        "grams": 80,
+        "kcal": 209.6
+      },
+      {
+        "name": "Яйцо",
+        "amount": 1,
+        "unit": "шт",
+        "grams": 50,
+        "kcal": 71.5
+      },
+      {
+        "name": "Молоко",
+        "amount": 50,
+        "unit": "мл",
+        "grams": 51.5,
+        "kcal": 30.9
+      },
+      {
+        "name": "Сахар",
+        "amount": 5,
+        "unit": "г",
+        "grams": 5,
+        "kcal": 20
+      },
+      {
+        "name": "Масло сливочное",
+        "amount": 8,
+        "unit": "г",
+        "grams": 8,
+        "kcal": 60
+      },
+      {
+        "name": "Соль",
+        "amount": 1,
+        "unit": "г",
+        "grams": 1,
+        "kcal": 0
+      }
+    ]
+  },
+  {
+    "id": "7896ec66-d42f-419b-af3b-31ac139e5c12",
+    "title": "Гречка с гуляшом",
+    "beforeCalories": null,
+    "calories": 730,
+    "calculated": true,
+    "unroundedKcal": 732.41,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "parts": [
+      {
+        "name": "Гречка",
+        "amount": 75,
+        "unit": "г",
+        "grams": 75,
+        "kcal": 259.5
+      },
+      {
+        "name": "Свинина",
+        "amount": 150,
+        "unit": "г",
+        "grams": 150,
+        "kcal": 324
+      },
+      {
+        "name": "Лук репчатый",
+        "amount": 50,
+        "unit": "г",
+        "grams": 50,
+        "kcal": 20
+      },
+      {
+        "name": "Морковь",
+        "amount": 35,
+        "unit": "г",
+        "grams": 35,
+        "kcal": 14.35
+      },
+      {
+        "name": "Томатная паста",
+        "amount": 15,
+        "unit": "г",
+        "grams": 15,
+        "kcal": 12.3
+      },
+      {
+        "name": "Мука пшеничная",
+        "amount": 5,
+        "unit": "г",
+        "grams": 5,
+        "kcal": 18.2
+      },
+      {
+        "name": "Масло растительное",
+        "amount": 10,
+        "unit": "мл",
+        "grams": 9.200000000000001,
+        "kcal": 82.8
+      },
+      {
+        "name": "Соль",
+        "amount": 2,
+        "unit": "г",
+        "grams": 2,
+        "kcal": 0
+      },
+      {
+        "name": "Перец чёрный молотый",
+        "amount": 0.5,
+        "unit": "г",
+        "grams": 0.5,
+        "kcal": 1.26
+      }
+    ]
+  },
+  {
+    "id": "b6358afc-0a0b-4db9-8e13-3aafe97d1d4f",
+    "title": "Грибной крем-суп",
+    "beforeCalories": 465,
+    "calories": 465,
+    "calculated": false,
+    "unroundedKcal": null,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch"
+    ],
+    "parts": []
+  },
+  {
+    "id": "80bd71c0-dafa-48b7-9c0c-6ec51a95749f",
+    "title": "Жареная картошка с грибами",
+    "beforeCalories": null,
+    "calories": 395,
+    "calculated": true,
+    "unroundedKcal": 394.06,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "parts": [
+      {
+        "name": "Картофель",
+        "amount": 280,
+        "unit": "г",
+        "grams": 280,
+        "kcal": 215.6
+      },
+      {
+        "name": "Шампиньоны",
+        "amount": 150,
+        "unit": "г",
+        "grams": 150,
+        "kcal": 33
+      },
+      {
+        "name": "Лук репчатый",
+        "amount": 50,
+        "unit": "г",
+        "grams": 50,
+        "kcal": 20
+      },
+      {
+        "name": "Масло растительное",
+        "amount": 15,
+        "unit": "мл",
+        "grams": 13.8,
+        "kcal": 124.2
+      },
+      {
+        "name": "Соль",
+        "amount": 2,
+        "unit": "г",
+        "grams": 2,
+        "kcal": 0
+      },
+      {
+        "name": "Перец чёрный молотый",
+        "amount": 0.5,
+        "unit": "г",
+        "grams": 0.5,
+        "kcal": 1.26
+      }
+    ]
+  },
+  {
+    "id": "66e63f0b-ad05-4c81-bcd0-e5f604ba1fd8",
+    "title": "Запечённая курица с картофелем",
+    "beforeCalories": null,
+    "calories": 645,
+    "calculated": true,
+    "unroundedKcal": 645.94,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "parts": [
+      {
+        "name": "Куриное бедро",
+        "amount": 220,
+        "unit": "г",
+        "grams": 165,
+        "kcal": 364.65
+      },
+      {
+        "name": "Картофель",
+        "amount": 220,
+        "unit": "г",
+        "grams": 220,
+        "kcal": 169.4
+      },
+      {
+        "name": "Лук репчатый",
+        "amount": 40,
+        "unit": "г",
+        "grams": 40,
+        "kcal": 16
+      },
+      {
+        "name": "Масло растительное",
+        "amount": 10,
+        "unit": "мл",
+        "grams": 9.200000000000001,
+        "kcal": 82.8
+      },
+      {
+        "name": "Чеснок",
+        "amount": 5,
+        "unit": "г",
+        "grams": 5,
+        "kcal": 7.45
+      },
+      {
+        "name": "Паприка молотая",
+        "amount": 2,
+        "unit": "г",
+        "grams": 2,
+        "kcal": 5.64
+      },
+      {
+        "name": "Соль",
+        "amount": 3,
+        "unit": "г",
+        "grams": 3,
+        "kcal": 0
+      }
+    ]
+  },
+  {
+    "id": "815a7c45-9ea6-45f3-be74-a3595d6920c4",
+    "title": "Запечённые яйца со сливками и сыром",
+    "beforeCalories": null,
+    "calories": 475,
+    "calculated": true,
+    "unroundedKcal": 473.66,
+    "beforeMeals": [
+      "breakfast"
+    ],
+    "mealIds": [
+      "breakfast"
+    ],
+    "parts": [
+      {
+        "name": "Яйцо",
+        "amount": 2,
+        "unit": "шт",
+        "grams": 100,
+        "kcal": 143
+      },
+      {
+        "name": "Сливки",
+        "amount": 40,
+        "unit": "мл",
+        "grams": 40,
+        "kcal": 82.4
+      },
+      {
+        "name": "Сыр",
+        "amount": 30,
+        "unit": "г",
+        "grams": 30,
+        "kcal": 102.9
+      },
+      {
+        "name": "Масло сливочное",
+        "amount": 5,
+        "unit": "г",
+        "grams": 5,
+        "kcal": 37.5
+      },
+      {
+        "name": "Соль",
+        "amount": 1,
+        "unit": "г",
+        "grams": 1,
+        "kcal": 0
+      },
+      {
+        "name": "Перец чёрный молотый",
+        "amount": 0.5,
+        "unit": "г",
+        "grams": 0.5,
+        "kcal": 1.26
+      },
+      {
+        "name": "Петрушка",
+        "amount": 5,
+        "unit": "г",
+        "grams": 5,
+        "kcal": 1.8
+      },
+      {
+        "name": "Хлеб",
+        "amount": 40,
+        "unit": "г",
+        "grams": 40,
+        "kcal": 104.8
+      }
+    ]
+  },
+  {
+    "id": "b8d88a39-dd36-44f0-a4ac-9f19524b3fa7",
+    "title": "Картофельная запеканка с фаршем",
+    "beforeCalories": null,
+    "calories": 765,
+    "calculated": true,
+    "unroundedKcal": 762.75,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "parts": [
+      {
+        "name": "Картофель",
+        "amount": 250,
+        "unit": "г",
+        "grams": 250,
+        "kcal": 192.5
+      },
+      {
+        "name": "Фарш мясной",
+        "amount": 140,
+        "unit": "г",
+        "grams": 140,
+        "kcal": 361.9
+      },
+      {
+        "name": "Лук репчатый",
+        "amount": 40,
+        "unit": "г",
+        "grams": 40,
+        "kcal": 16
+      },
+      {
+        "name": "Молоко",
+        "amount": 35,
+        "unit": "мл",
+        "grams": 36.050000000000004,
+        "kcal": 21.63
+      },
+      {
+        "name": "Масло сливочное",
+        "amount": 8,
+        "unit": "г",
+        "grams": 8,
+        "kcal": 60
+      },
+      {
+        "name": "Сметана",
+        "amount": 25,
+        "unit": "г",
+        "grams": 25,
+        "kcal": 51.5
+      },
+      {
+        "name": "Масло растительное",
+        "amount": 7,
+        "unit": "мл",
+        "grams": 6.44,
+        "kcal": 57.96
+      },
+      {
+        "name": "Соль",
+        "amount": 2,
+        "unit": "г",
+        "grams": 2,
+        "kcal": 0
+      },
+      {
+        "name": "Перец чёрный молотый",
+        "amount": 0.5,
+        "unit": "г",
+        "grams": 0.5,
+        "kcal": 1.26
+      }
+    ]
+  },
+  {
+    "id": "6b5fe29a-159f-49f0-8736-0ebf491803cc",
+    "title": "Картофельное пюре с котлетами",
+    "beforeCalories": null,
+    "calories": 865,
+    "calculated": true,
+    "unroundedKcal": 864.58,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "parts": [
+      {
+        "name": "Картофель",
+        "amount": 220,
+        "unit": "г",
+        "grams": 220,
+        "kcal": 169.4
+      },
+      {
+        "name": "Молоко",
+        "amount": 40,
+        "unit": "мл",
+        "grams": 41.2,
+        "kcal": 24.72
+      },
+      {
+        "name": "Масло сливочное",
+        "amount": 10,
+        "unit": "г",
+        "grams": 10,
+        "kcal": 75
+      },
+      {
+        "name": "Фарш мясной",
+        "amount": 150,
+        "unit": "г",
+        "grams": 150,
+        "kcal": 387.75
+      },
+      {
+        "name": "Лук репчатый",
+        "amount": 30,
+        "unit": "г",
+        "grams": 30,
+        "kcal": 12
+      },
+      {
+        "name": "Хлеб",
+        "amount": 20,
+        "unit": "г",
+        "grams": 20,
+        "kcal": 52.4
+      },
+      {
+        "name": "Панировочные сухари",
+        "amount": 15,
+        "unit": "г",
+        "grams": 15,
+        "kcal": 59.25
+      },
+      {
+        "name": "Масло растительное",
+        "amount": 10,
+        "unit": "мл",
+        "grams": 9.200000000000001,
+        "kcal": 82.8
+      },
+      {
+        "name": "Соль",
+        "amount": 3,
+        "unit": "г",
+        "grams": 3,
+        "kcal": 0
+      },
+      {
+        "name": "Перец чёрный молотый",
+        "amount": 0.5,
+        "unit": "г",
+        "grams": 0.5,
+        "kcal": 1.26
+      }
+    ]
+  },
+  {
+    "id": "18cb95c3-3ad9-4a2d-9a96-f4e6868771e0",
+    "title": "Конвертики из лаваша с яйцом и сыром",
+    "beforeCalories": null,
+    "calories": 465,
+    "calculated": true,
+    "unroundedKcal": 464.4,
+    "beforeMeals": [
+      "breakfast"
+    ],
+    "mealIds": [
+      "breakfast"
+    ],
+    "parts": [
+      {
+        "name": "Лаваш",
+        "amount": 60,
+        "unit": "г",
+        "grams": 60,
+        "kcal": 141
+      },
+      {
+        "name": "Яйцо",
+        "amount": 2,
+        "unit": "шт",
+        "grams": 100,
+        "kcal": 143
+      },
+      {
+        "name": "Сыр",
+        "amount": 40,
+        "unit": "г",
+        "grams": 40,
+        "kcal": 137.2
+      },
+      {
+        "name": "Масло растительное",
+        "amount": 5,
+        "unit": "мл",
+        "grams": 4.6000000000000005,
+        "kcal": 41.4
+      },
+      {
+        "name": "Петрушка",
+        "amount": 5,
+        "unit": "г",
+        "grams": 5,
+        "kcal": 1.8
+      },
+      {
+        "name": "Соль",
+        "amount": 1,
+        "unit": "г",
+        "grams": 1,
+        "kcal": 0
+      }
+    ]
+  },
+  {
+    "id": "59408122-5e4f-4650-bb69-0db41bbbcb14",
+    "title": "Куриные отбивные с булгуром",
+    "beforeCalories": 660,
+    "calories": 660,
+    "calculated": false,
+    "unroundedKcal": null,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "parts": []
+  },
+  {
+    "id": "047b45f8-cea4-43f2-897a-ee773b84847b",
+    "title": "Куриный суп с вермишелью",
+    "beforeCalories": null,
+    "calories": 360,
+    "calculated": true,
+    "unroundedKcal": 357.5,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch"
+    ],
+    "parts": [
+      {
+        "name": "Куриное филе",
+        "amount": 100,
+        "unit": "г",
+        "grams": 100,
+        "kcal": 120
+      },
+      {
+        "name": "Картофель",
+        "amount": 100,
+        "unit": "г",
+        "grams": 100,
+        "kcal": 77
+      },
+      {
+        "name": "Морковь",
+        "amount": 35,
+        "unit": "г",
+        "grams": 35,
+        "kcal": 14.35
+      },
+      {
+        "name": "Лук репчатый",
+        "amount": 30,
+        "unit": "г",
+        "grams": 30,
+        "kcal": 12
+      },
+      {
+        "name": "Вермишель",
+        "amount": 25,
+        "unit": "г",
+        "grams": 25,
+        "kcal": 92.75
+      },
+      {
+        "name": "Масло растительное",
+        "amount": 5,
+        "unit": "мл",
+        "grams": 4.6000000000000005,
+        "kcal": 41.4
+      },
+      {
+        "name": "Соль",
+        "amount": 2,
+        "unit": "г",
+        "grams": 2,
+        "kcal": 0
+      }
+    ]
+  },
+  {
+    "id": "46729dae-8f00-4542-8739-ba645f187cf4",
+    "title": "Курица в сливочном соусе с рисом",
+    "beforeCalories": null,
+    "calories": 760,
+    "calculated": true,
+    "unroundedKcal": 761.21,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "parts": [
+      {
+        "name": "Куриное филе",
+        "amount": 160,
+        "unit": "г",
+        "grams": 160,
+        "kcal": 192
+      },
+      {
+        "name": "Рис",
+        "amount": 75,
+        "unit": "г",
+        "grams": 75,
+        "kcal": 273.75
+      },
+      {
+        "name": "Сливки",
+        "amount": 100,
+        "unit": "мл",
+        "grams": 100,
+        "kcal": 206
+      },
+      {
+        "name": "Лук репчатый",
+        "amount": 40,
+        "unit": "г",
+        "grams": 40,
+        "kcal": 16
+      },
+      {
+        "name": "Чеснок",
+        "amount": 4,
+        "unit": "г",
+        "grams": 4,
+        "kcal": 5.96
+      },
+      {
+        "name": "Масло растительное",
+        "amount": 8,
+        "unit": "мл",
+        "grams": 7.36,
+        "kcal": 66.24
+      },
+      {
+        "name": "Соль",
+        "amount": 2,
+        "unit": "г",
+        "grams": 2,
+        "kcal": 0
+      },
+      {
+        "name": "Перец чёрный молотый",
+        "amount": 0.5,
+        "unit": "г",
+        "grams": 0.5,
+        "kcal": 1.26
+      }
+    ]
+  },
+  {
+    "id": "a81acfca-dc3f-41ce-8082-70f90acc1588",
+    "title": "Ленивые вареники со сметаной",
+    "beforeCalories": null,
+    "calories": 605,
+    "calculated": true,
+    "unroundedKcal": 606.2,
+    "beforeMeals": [
+      "breakfast"
+    ],
+    "mealIds": [
+      "breakfast"
+    ],
+    "parts": [
+      {
+        "name": "Творог",
+        "amount": 180,
+        "unit": "г",
+        "grams": 180,
+        "kcal": 217.8
+      },
+      {
+        "name": "Яйцо",
+        "amount": 1,
+        "unit": "шт",
+        "grams": 50,
+        "kcal": 71.5
+      },
+      {
+        "name": "Мука пшеничная",
+        "amount": 45,
+        "unit": "г",
+        "grams": 45,
+        "kcal": 163.8
+      },
+      {
+        "name": "Сахар",
+        "amount": 8,
+        "unit": "г",
+        "grams": 8,
+        "kcal": 32
+      },
+      {
+        "name": "Соль",
+        "amount": 1,
+        "unit": "г",
+        "grams": 1,
+        "kcal": 0
+      },
+      {
+        "name": "Сметана",
+        "amount": 30,
+        "unit": "г",
+        "grams": 30,
+        "kcal": 61.8
+      },
+      {
+        "name": "Масло сливочное",
+        "amount": 5,
+        "unit": "г",
+        "grams": 5,
+        "kcal": 37.5
+      },
+      {
+        "name": "Малина",
+        "amount": 20,
+        "unit": "г",
+        "grams": 20,
+        "kcal": 10.4
+      },
+      {
+        "name": "Голубика",
+        "amount": 20,
+        "unit": "г",
+        "grams": 20,
+        "kcal": 11.4
+      }
+    ]
+  },
+  {
+    "id": "6f500537-d471-4dbc-9fd2-4e99a05a002b",
+    "title": "Ленивые голубцы",
+    "beforeCalories": 675,
+    "calories": 675,
+    "calculated": false,
+    "unroundedKcal": null,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "parts": []
+  },
+  {
+    "id": "6b515a97-3800-43da-81bf-43f76a1df2c5",
+    "title": "Макароны по-флотски",
+    "beforeCalories": null,
+    "calories": 775,
+    "calculated": true,
+    "unroundedKcal": 774.01,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "parts": [
+      {
+        "name": "Макароны",
+        "amount": 90,
+        "unit": "г",
+        "grams": 90,
+        "kcal": 333.9
+      },
+      {
+        "name": "Фарш мясной",
+        "amount": 130,
+        "unit": "г",
+        "grams": 130,
+        "kcal": 336.05
+      },
+      {
+        "name": "Лук репчатый",
+        "amount": 50,
+        "unit": "г",
+        "grams": 50,
+        "kcal": 20
+      },
+      {
+        "name": "Масло растительное",
+        "amount": 10,
+        "unit": "мл",
+        "grams": 9.200000000000001,
+        "kcal": 82.8
+      },
+      {
+        "name": "Соль",
+        "amount": 2,
+        "unit": "г",
+        "grams": 2,
+        "kcal": 0
+      },
+      {
+        "name": "Перец чёрный молотый",
+        "amount": 0.5,
+        "unit": "г",
+        "grams": 0.5,
+        "kcal": 1.26
+      }
+    ]
+  },
+  {
+    "id": "e76949d6-79ea-4c13-ad97-b8b4c09b6ca4",
+    "title": "Манная каша на молоке с ягодами",
+    "beforeCalories": null,
+    "calories": 345,
+    "calculated": true,
+    "unroundedKcal": 347.25,
+    "beforeMeals": [
+      "breakfast"
+    ],
+    "mealIds": [
+      "breakfast"
+    ],
+    "parts": [
+      {
+        "name": "Крупа манная",
+        "amount": 30,
+        "unit": "г",
+        "grams": 30,
+        "kcal": 108
+      },
+      {
+        "name": "Молоко",
+        "amount": 250,
+        "unit": "мл",
+        "grams": 257.5,
+        "kcal": 154.5
+      },
+      {
+        "name": "Сахар",
+        "amount": 5,
+        "unit": "г",
+        "grams": 5,
+        "kcal": 20
+      },
+      {
+        "name": "Соль",
+        "amount": 1,
+        "unit": "г",
+        "grams": 1,
+        "kcal": 0
+      },
+      {
+        "name": "Масло сливочное",
+        "amount": 5,
+        "unit": "г",
+        "grams": 5,
+        "kcal": 37.5
+      },
+      {
+        "name": "Малина",
+        "amount": 25,
+        "unit": "г",
+        "grams": 25,
+        "kcal": 13
+      },
+      {
+        "name": "Голубика",
+        "amount": 25,
+        "unit": "г",
+        "grams": 25,
+        "kcal": 14.25
+      }
+    ]
+  },
+  {
+    "id": "61bb3ef4-8f90-4b53-9851-5fb27f86b40d",
+    "title": "Мясо по-французски",
+    "beforeCalories": null,
+    "calories": 775,
+    "calculated": true,
+    "unroundedKcal": 773.31,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "parts": [
+      {
+        "name": "Свинина",
+        "amount": 160,
+        "unit": "г",
+        "grams": 160,
+        "kcal": 345.6
+      },
+      {
+        "name": "Картофель",
+        "amount": 180,
+        "unit": "г",
+        "grams": 180,
+        "kcal": 138.6
+      },
+      {
+        "name": "Лук репчатый",
+        "amount": 50,
+        "unit": "г",
+        "grams": 50,
+        "kcal": 20
+      },
+      {
+        "name": "Сыр",
+        "amount": 45,
+        "unit": "г",
+        "grams": 45,
+        "kcal": 154.35
+      },
+      {
+        "name": "Сметана",
+        "amount": 35,
+        "unit": "г",
+        "grams": 35,
+        "kcal": 72.1
+      },
+      {
+        "name": "Масло растительное",
+        "amount": 5,
+        "unit": "мл",
+        "grams": 4.6000000000000005,
+        "kcal": 41.4
+      },
+      {
+        "name": "Соль",
+        "amount": 2,
+        "unit": "г",
+        "grams": 2,
+        "kcal": 0
+      },
+      {
+        "name": "Перец чёрный молотый",
+        "amount": 0.5,
+        "unit": "г",
+        "grams": 0.5,
+        "kcal": 1.26
+      }
+    ]
+  },
+  {
+    "id": "9f1c1869-6019-4ab0-b814-d2e7acff23e1",
+    "title": "Овощное рагу с мясом",
+    "beforeCalories": null,
+    "calories": 540,
+    "calculated": true,
+    "unroundedKcal": 540.57,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "parts": [
+      {
+        "name": "Свинина",
+        "amount": 130,
+        "unit": "г",
+        "grams": 130,
+        "kcal": 280.8
+      },
+      {
+        "name": "Картофель",
+        "amount": 120,
+        "unit": "г",
+        "grams": 120,
+        "kcal": 92.4
+      },
+      {
+        "name": "Кабачок",
+        "amount": 100,
+        "unit": "г",
+        "grams": 100,
+        "kcal": 17
+      },
+      {
+        "name": "Перец болгарский",
+        "amount": 60,
+        "unit": "г",
+        "grams": 60,
+        "kcal": 15.6
+      },
+      {
+        "name": "Помидор",
+        "amount": 80,
+        "unit": "г",
+        "grams": 80,
+        "kcal": 14.4
+      },
+      {
+        "name": "Морковь",
+        "amount": 35,
+        "unit": "г",
+        "grams": 35,
+        "kcal": 14.35
+      },
+      {
+        "name": "Лук репчатый",
+        "amount": 40,
+        "unit": "г",
+        "grams": 40,
+        "kcal": 16
+      },
+      {
+        "name": "Масло растительное",
+        "amount": 10,
+        "unit": "мл",
+        "grams": 9.200000000000001,
+        "kcal": 82.8
+      },
+      {
+        "name": "Чеснок",
+        "amount": 4,
+        "unit": "г",
+        "grams": 4,
+        "kcal": 5.96
+      },
+      {
+        "name": "Соль",
+        "amount": 2,
+        "unit": "г",
+        "grams": 2,
+        "kcal": 0
+      },
+      {
+        "name": "Перец чёрный молотый",
+        "amount": 0.5,
+        "unit": "г",
+        "grams": 0.5,
+        "kcal": 1.26
+      }
+    ]
+  },
+  {
+    "id": "16aad862-9a91-4798-8b7d-6138f362887f",
+    "title": "Овсяная каша на молоке",
+    "beforeCalories": null,
+    "calories": 370,
+    "calculated": true,
+    "unroundedKcal": 370.6,
+    "beforeMeals": [
+      "breakfast"
+    ],
+    "mealIds": [
+      "breakfast"
+    ],
+    "parts": [
+      {
+        "name": "Овсяные хлопья",
+        "amount": 50,
+        "unit": "г",
+        "grams": 50,
+        "kcal": 189.5
+      },
+      {
+        "name": "Молоко",
+        "amount": 200,
+        "unit": "мл",
+        "grams": 206,
+        "kcal": 123.6
+      },
+      {
+        "name": "Масло сливочное",
+        "amount": 5,
+        "unit": "г",
+        "grams": 5,
+        "kcal": 37.5
+      },
+      {
+        "name": "Сахар",
+        "amount": 5,
+        "unit": "г",
+        "grams": 5,
+        "kcal": 20
+      },
+      {
+        "name": "Соль",
+        "amount": 1,
+        "unit": "г",
+        "grams": 1,
+        "kcal": 0
+      }
+    ]
+  },
+  {
+    "id": "6fc2a382-9d24-4929-b57d-0908e0428fed",
+    "title": "Омлет с сыром",
+    "beforeCalories": null,
+    "calories": 310,
+    "calculated": true,
+    "unroundedKcal": 308.12,
+    "beforeMeals": [
+      "breakfast"
+    ],
+    "mealIds": [
+      "breakfast"
+    ],
+    "parts": [
+      {
+        "name": "Яйцо",
+        "amount": 2,
+        "unit": "шт",
+        "grams": 100,
+        "kcal": 143
+      },
+      {
+        "name": "Молоко",
+        "amount": 40,
+        "unit": "мл",
+        "grams": 41.2,
+        "kcal": 24.72
+      },
+      {
+        "name": "Сыр",
+        "amount": 30,
+        "unit": "г",
+        "grams": 30,
+        "kcal": 102.9
+      },
+      {
+        "name": "Масло сливочное",
+        "amount": 5,
+        "unit": "г",
+        "grams": 5,
+        "kcal": 37.5
+      },
+      {
+        "name": "Соль",
+        "amount": 1,
+        "unit": "г",
+        "grams": 1,
+        "kcal": 0
+      }
+    ]
+  },
+  {
+    "id": "b1c2cc99-3228-4c02-a35e-29534ee892f0",
+    "title": "Плов со свининой",
+    "beforeCalories": null,
+    "calories": 760,
+    "calculated": true,
+    "unroundedKcal": 761,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "parts": [
+      {
+        "name": "Свинина",
+        "amount": 130,
+        "unit": "г",
+        "grams": 130,
+        "kcal": 280.8
+      },
+      {
+        "name": "Рис",
+        "amount": 80,
+        "unit": "г",
+        "grams": 80,
+        "kcal": 292
+      },
+      {
+        "name": "Морковь",
+        "amount": 80,
+        "unit": "г",
+        "grams": 80,
+        "kcal": 32.8
+      },
+      {
+        "name": "Лук репчатый",
+        "amount": 50,
+        "unit": "г",
+        "grams": 50,
+        "kcal": 20
+      },
+      {
+        "name": "Масло растительное",
+        "amount": 15,
+        "unit": "мл",
+        "grams": 13.8,
+        "kcal": 124.2
+      },
+      {
+        "name": "Чеснок",
+        "amount": 5,
+        "unit": "г",
+        "grams": 5,
+        "kcal": 7.45
+      },
+      {
+        "name": "Зира",
+        "amount": 1,
+        "unit": "г",
+        "grams": 1,
+        "kcal": 3.75
+      },
+      {
+        "name": "Соль",
+        "amount": 2,
+        "unit": "г",
+        "grams": 2,
+        "kcal": 0
+      }
+    ]
+  },
+  {
+    "id": "1d4d0e40-be77-4924-b78c-89b877a7971f",
+    "title": "Пшённая каша с тыквой",
+    "beforeCalories": null,
+    "calories": 405,
+    "calculated": true,
+    "unroundedKcal": 406.24,
+    "beforeMeals": [
+      "breakfast"
+    ],
+    "mealIds": [
+      "breakfast"
+    ],
+    "parts": [
+      {
+        "name": "Пшено",
+        "amount": 50,
+        "unit": "г",
+        "grams": 50,
+        "kcal": 189
+      },
+      {
+        "name": "Тыква",
+        "amount": 100,
+        "unit": "г",
+        "grams": 100,
+        "kcal": 26
+      },
+      {
+        "name": "Молоко",
+        "amount": 180,
+        "unit": "мл",
+        "grams": 185.4,
+        "kcal": 111.24
+      },
+      {
+        "name": "Сахар",
+        "amount": 5,
+        "unit": "г",
+        "grams": 5,
+        "kcal": 20
+      },
+      {
+        "name": "Соль",
+        "amount": 1,
+        "unit": "г",
+        "grams": 1,
+        "kcal": 0
+      },
+      {
+        "name": "Масло сливочное",
+        "amount": 8,
+        "unit": "г",
+        "grams": 8,
+        "kcal": 60
+      }
+    ]
+  },
+  {
+    "id": "fa01fdba-6479-457f-86ea-8f6b0b1438fd",
+    "title": "Пышные оладьи на кефире",
+    "beforeCalories": null,
+    "calories": 640,
+    "calculated": true,
+    "unroundedKcal": 640.37,
+    "beforeMeals": [
+      "breakfast",
+      "snack"
+    ],
+    "mealIds": [
+      "breakfast",
+      "snack"
+    ],
+    "parts": [
+      {
+        "name": "Кефир",
+        "amount": 120,
+        "unit": "мл",
+        "grams": 123.60000000000001,
+        "kcal": 65.51
+      },
+      {
+        "name": "Мука пшеничная",
+        "amount": 100,
+        "unit": "г",
+        "grams": 100,
+        "kcal": 364
+      },
+      {
+        "name": "Яйцо",
+        "amount": 1,
+        "unit": "шт",
+        "grams": 50,
+        "kcal": 71.5
+      },
+      {
+        "name": "Сахар",
+        "amount": 10,
+        "unit": "г",
+        "grams": 10,
+        "kcal": 40
+      },
+      {
+        "name": "Сода пищевая",
+        "amount": 2,
+        "unit": "г",
+        "grams": 2,
+        "kcal": 0
+      },
+      {
+        "name": "Соль",
+        "amount": 1,
+        "unit": "г",
+        "grams": 1,
+        "kcal": 0
+      },
+      {
+        "name": "Масло растительное",
+        "amount": 12,
+        "unit": "мл",
+        "grams": 11.040000000000001,
+        "kcal": 99.36
+      }
+    ]
+  },
+  {
+    "id": "61e3daf0-56ff-4ad7-8465-15568368fbf6",
+    "title": "Рассольник",
+    "beforeCalories": null,
+    "calories": 505,
+    "calculated": true,
+    "unroundedKcal": 506.16,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch"
+    ],
+    "parts": [
+      {
+        "name": "Говядина",
+        "amount": 90,
+        "unit": "г",
+        "grams": 90,
+        "kcal": 193.5
+      },
+      {
+        "name": "Крупа перловая",
+        "amount": 30,
+        "unit": "г",
+        "grams": 30,
+        "kcal": 105.6
+      },
+      {
+        "name": "Картофель",
+        "amount": 100,
+        "unit": "г",
+        "grams": 100,
+        "kcal": 77
+      },
+      {
+        "name": "Огурец солёный",
+        "amount": 60,
+        "unit": "г",
+        "grams": 60,
+        "kcal": 6.6
+      },
+      {
+        "name": "Морковь",
+        "amount": 30,
+        "unit": "г",
+        "grams": 30,
+        "kcal": 12.3
+      },
+      {
+        "name": "Лук репчатый",
+        "amount": 30,
+        "unit": "г",
+        "grams": 30,
+        "kcal": 12
+      },
+      {
+        "name": "Масло растительное",
+        "amount": 7,
+        "unit": "мл",
+        "grams": 6.44,
+        "kcal": 57.96
+      },
+      {
+        "name": "Сметана",
+        "amount": 20,
+        "unit": "г",
+        "grams": 20,
+        "kcal": 41.2
+      },
+      {
+        "name": "Соль",
+        "amount": 1,
+        "unit": "г",
+        "grams": 1,
+        "kcal": 0
+      }
+    ]
+  },
+  {
+    "id": "c9a4fcfd-45a5-491d-b7f7-8c3faf5b498e",
+    "title": "Рис с курицей и овощами по-азиатски",
+    "beforeCalories": 550,
+    "calories": 550,
+    "calculated": false,
+    "unroundedKcal": null,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "parts": []
+  },
+  {
+    "id": "e995714d-d00d-43f0-8a9b-7f847619e572",
+    "title": "Рисовая молочная каша",
+    "beforeCalories": null,
+    "calories": 375,
+    "calculated": true,
+    "unroundedKcal": 375.6,
+    "beforeMeals": [
+      "breakfast"
+    ],
+    "mealIds": [
+      "breakfast"
+    ],
+    "parts": [
+      {
+        "name": "Рис",
+        "amount": 50,
+        "unit": "г",
+        "grams": 50,
+        "kcal": 182.5
+      },
+      {
+        "name": "Молоко",
+        "amount": 200,
+        "unit": "мл",
+        "grams": 206,
+        "kcal": 123.6
+      },
+      {
+        "name": "Масло сливочное",
+        "amount": 5,
+        "unit": "г",
+        "grams": 5,
+        "kcal": 37.5
+      },
+      {
+        "name": "Сахар",
+        "amount": 8,
+        "unit": "г",
+        "grams": 8,
+        "kcal": 32
+      },
+      {
+        "name": "Соль",
+        "amount": 1,
+        "unit": "г",
+        "grams": 1,
+        "kcal": 0
+      }
+    ]
+  },
+  {
+    "id": "afaf56b7-f831-4174-8112-dfe8365eb778",
+    "title": "Рыба, запечённая в духовке",
+    "beforeCalories": null,
+    "calories": 225,
+    "calculated": true,
+    "unroundedKcal": 226.75,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "parts": [
+      {
+        "name": "Филе минтая",
+        "amount": 200,
+        "unit": "г",
+        "grams": 200,
+        "kcal": 152
+      },
+      {
+        "name": "Лимон",
+        "amount": 25,
+        "unit": "г",
+        "grams": 25,
+        "kcal": 7.25
+      },
+      {
+        "name": "Масло растительное",
+        "amount": 8,
+        "unit": "мл",
+        "grams": 7.36,
+        "kcal": 66.24
+      },
+      {
+        "name": "Соль",
+        "amount": 2,
+        "unit": "г",
+        "grams": 2,
+        "kcal": 0
+      },
+      {
+        "name": "Перец чёрный молотый",
+        "amount": 0.5,
+        "unit": "г",
+        "grams": 0.5,
+        "kcal": 1.26
+      }
+    ]
+  },
+  {
+    "id": "87f4746c-43c0-4cee-bc89-25db742be53a",
+    "title": "Салат с курицей и фасолью",
+    "beforeCalories": 410,
+    "calories": 410,
+    "calculated": false,
+    "unroundedKcal": null,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "parts": []
+  },
+  {
+    "id": "3a091560-bb33-4e39-a359-d9a8424efc4c",
+    "title": "Солянка мясная",
+    "beforeCalories": 470,
+    "calories": 470,
+    "calculated": false,
+    "unroundedKcal": null,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch"
+    ],
+    "parts": []
+  },
+  {
+    "id": "70fea323-18dd-42e0-985d-a85873836720",
+    "title": "Спагетти болоньезе",
+    "beforeCalories": null,
+    "calories": 890,
+    "calculated": true,
+    "unroundedKcal": 890.87,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "parts": [
+      {
+        "name": "Спагетти",
+        "amount": 90,
+        "unit": "г",
+        "grams": 90,
+        "kcal": 333.9
+      },
+      {
+        "name": "Фарш говяжий",
+        "amount": 130,
+        "unit": "г",
+        "grams": 130,
+        "kcal": 330.2
+      },
+      {
+        "name": "Томаты протёртые",
+        "amount": 150,
+        "unit": "г",
+        "grams": 150,
+        "kcal": 57
+      },
+      {
+        "name": "Лук репчатый",
+        "amount": 40,
+        "unit": "г",
+        "grams": 40,
+        "kcal": 16
+      },
+      {
+        "name": "Морковь",
+        "amount": 30,
+        "unit": "г",
+        "grams": 30,
+        "kcal": 12.3
+      },
+      {
+        "name": "Чеснок",
+        "amount": 4,
+        "unit": "г",
+        "grams": 4,
+        "kcal": 5.96
+      },
+      {
+        "name": "Масло растительное",
+        "amount": 10,
+        "unit": "мл",
+        "grams": 9.200000000000001,
+        "kcal": 82.8
+      },
+      {
+        "name": "Сыр",
+        "amount": 15,
+        "unit": "г",
+        "grams": 15,
+        "kcal": 51.45
+      },
+      {
+        "name": "Соль",
+        "amount": 2,
+        "unit": "г",
+        "grams": 2,
+        "kcal": 0
+      },
+      {
+        "name": "Перец чёрный молотый",
+        "amount": 0.5,
+        "unit": "г",
+        "grams": 0.5,
+        "kcal": 1.26
+      }
+    ]
+  },
+  {
+    "id": "47a215ad-01e3-459b-a225-8bd0108b466b",
+    "title": "Сырники со сметаной",
+    "beforeCalories": null,
+    "calories": 585,
+    "calculated": true,
+    "unroundedKcal": 583.1,
+    "beforeMeals": [
+      "breakfast",
+      "snack"
+    ],
+    "mealIds": [
+      "breakfast",
+      "snack"
+    ],
+    "parts": [
+      {
+        "name": "Творог",
+        "amount": 180,
+        "unit": "г",
+        "grams": 180,
+        "kcal": 217.8
+      },
+      {
+        "name": "Яйцо",
+        "amount": 1,
+        "unit": "шт",
+        "grams": 50,
+        "kcal": 71.5
+      },
+      {
+        "name": "Мука пшеничная",
+        "amount": 30,
+        "unit": "г",
+        "grams": 30,
+        "kcal": 109.2
+      },
+      {
+        "name": "Сахар",
+        "amount": 10,
+        "unit": "г",
+        "grams": 10,
+        "kcal": 40
+      },
+      {
+        "name": "Масло растительное",
+        "amount": 10,
+        "unit": "мл",
+        "grams": 9.200000000000001,
+        "kcal": 82.8
+      },
+      {
+        "name": "Сметана",
+        "amount": 30,
+        "unit": "г",
+        "grams": 30,
+        "kcal": 61.8
+      },
+      {
+        "name": "Соль",
+        "amount": 1,
+        "unit": "г",
+        "grams": 1,
+        "kcal": 0
+      }
+    ]
+  },
+  {
+    "id": "ae8355af-ac70-4b15-b5bd-eaf5f2a9a60a",
+    "title": "Сырный суп с курицей",
+    "beforeCalories": 425,
+    "calories": 425,
+    "calculated": false,
+    "unroundedKcal": null,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch"
+    ],
+    "parts": []
+  },
+  {
+    "id": "f6a9ab89-fa10-4ea8-9f3d-27539b2d2ecf",
+    "title": "Сэндвич с яйцом, сыром и помидором",
+    "beforeCalories": null,
+    "calories": 405,
+    "calculated": true,
+    "unroundedKcal": 407.06,
+    "beforeMeals": [
+      "breakfast",
+      "snack"
+    ],
+    "mealIds": [
+      "breakfast",
+      "snack"
+    ],
+    "parts": [
+      {
+        "name": "Хлеб",
+        "amount": 70,
+        "unit": "г",
+        "grams": 70,
+        "kcal": 183.4
+      },
+      {
+        "name": "Яйцо",
+        "amount": 1,
+        "unit": "шт",
+        "grams": 50,
+        "kcal": 71.5
+      },
+      {
+        "name": "Сыр",
+        "amount": 30,
+        "unit": "г",
+        "grams": 30,
+        "kcal": 102.9
+      },
+      {
+        "name": "Помидор",
+        "amount": 50,
+        "unit": "г",
+        "grams": 50,
+        "kcal": 9
+      },
+      {
+        "name": "Салат листовой",
+        "amount": 10,
+        "unit": "г",
+        "grams": 10,
+        "kcal": 1.5
+      },
+      {
+        "name": "Масло сливочное",
+        "amount": 5,
+        "unit": "г",
+        "grams": 5,
+        "kcal": 37.5
+      },
+      {
+        "name": "Соль",
+        "amount": 1,
+        "unit": "г",
+        "grams": 1,
+        "kcal": 0
+      },
+      {
+        "name": "Перец чёрный молотый",
+        "amount": 0.5,
+        "unit": "г",
+        "grams": 0.5,
+        "kcal": 1.26
+      }
+    ]
+  },
+  {
+    "id": "ea78b2f2-8085-4333-93fc-fb02633b2b40",
+    "title": "Творог с бананом, ягодами и мёдом",
+    "beforeCalories": null,
+    "calories": 315,
+    "calculated": true,
+    "unroundedKcal": 312.9,
+    "beforeMeals": [
+      "breakfast",
+      "snack"
+    ],
+    "mealIds": [
+      "breakfast",
+      "snack"
+    ],
+    "parts": [
+      {
+        "name": "Творог",
+        "amount": 150,
+        "unit": "г",
+        "grams": 150,
+        "kcal": 181.5
+      },
+      {
+        "name": "Банан",
+        "amount": 80,
+        "unit": "г",
+        "grams": 80,
+        "kcal": 71.2
+      },
+      {
+        "name": "Клубника",
+        "amount": 25,
+        "unit": "г",
+        "grams": 25,
+        "kcal": 8
+      },
+      {
+        "name": "Малина",
+        "amount": 20,
+        "unit": "г",
+        "grams": 20,
+        "kcal": 10.4
+      },
+      {
+        "name": "Голубика",
+        "amount": 20,
+        "unit": "г",
+        "grams": 20,
+        "kcal": 11.4
+      },
+      {
+        "name": "Мёд",
+        "amount": 10,
+        "unit": "г",
+        "grams": 10,
+        "kcal": 30.4
+      }
+    ]
+  },
+  {
+    "id": "7212ae47-bfc6-49ff-bfc2-84c1efb82593",
+    "title": "Творожная запеканка",
+    "beforeCalories": null,
+    "calories": 480,
+    "calculated": true,
+    "unroundedKcal": 480.3,
+    "beforeMeals": [
+      "breakfast",
+      "snack"
+    ],
+    "mealIds": [
+      "breakfast",
+      "snack"
+    ],
+    "parts": [
+      {
+        "name": "Творог",
+        "amount": 180,
+        "unit": "г",
+        "grams": 180,
+        "kcal": 217.8
+      },
+      {
+        "name": "Яйцо",
+        "amount": 1,
+        "unit": "шт",
+        "grams": 50,
+        "kcal": 71.5
+      },
+      {
+        "name": "Крупа манная",
+        "amount": 15,
+        "unit": "г",
+        "grams": 15,
+        "kcal": 54
+      },
+      {
+        "name": "Сахар",
+        "amount": 12,
+        "unit": "г",
+        "grams": 12,
+        "kcal": 48
+      },
+      {
+        "name": "Сметана",
+        "amount": 25,
+        "unit": "г",
+        "grams": 25,
+        "kcal": 51.5
+      },
+      {
+        "name": "Масло сливочное",
+        "amount": 5,
+        "unit": "г",
+        "grams": 5,
+        "kcal": 37.5
+      },
+      {
+        "name": "Соль",
+        "amount": 1,
+        "unit": "г",
+        "grams": 1,
+        "kcal": 0
+      }
+    ]
+  },
+  {
+    "id": "e84f58a2-098d-49dd-9520-13aba3187e66",
+    "title": "Тефтели с рисом в томатном соусе",
+    "beforeCalories": null,
+    "calories": 695,
+    "calculated": true,
+    "unroundedKcal": 694.15,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "parts": [
+      {
+        "name": "Фарш мясной",
+        "amount": 160,
+        "unit": "г",
+        "grams": 160,
+        "kcal": 413.6
+      },
+      {
+        "name": "Рис",
+        "amount": 45,
+        "unit": "г",
+        "grams": 45,
+        "kcal": 164.25
+      },
+      {
+        "name": "Лук репчатый",
+        "amount": 40,
+        "unit": "г",
+        "grams": 40,
+        "kcal": 16
+      },
+      {
+        "name": "Морковь",
+        "amount": 30,
+        "unit": "г",
+        "grams": 30,
+        "kcal": 12.3
+      },
+      {
+        "name": "Томатная паста",
+        "amount": 25,
+        "unit": "г",
+        "grams": 25,
+        "kcal": 20.5
+      },
+      {
+        "name": "Масло растительное",
+        "amount": 8,
+        "unit": "мл",
+        "grams": 7.36,
+        "kcal": 66.24
+      },
+      {
+        "name": "Соль",
+        "amount": 2,
+        "unit": "г",
+        "grams": 2,
+        "kcal": 0
+      },
+      {
+        "name": "Перец чёрный молотый",
+        "amount": 0.5,
+        "unit": "г",
+        "grams": 0.5,
+        "kcal": 1.26
+      }
+    ]
+  },
+  {
+    "id": "14d3cde8-2e44-4285-8cbc-045af99989fc",
+    "title": "Тушёная капуста с сосисками",
+    "beforeCalories": null,
+    "calories": 520,
+    "calculated": true,
+    "unroundedKcal": 521.56,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "parts": [
+      {
+        "name": "Капуста белокочанная",
+        "amount": 280,
+        "unit": "г",
+        "grams": 280,
+        "kcal": 70
+      },
+      {
+        "name": "Сосиски",
+        "amount": 120,
+        "unit": "г",
+        "grams": 120,
+        "kcal": 322.8
+      },
+      {
+        "name": "Морковь",
+        "amount": 40,
+        "unit": "г",
+        "grams": 40,
+        "kcal": 16.4
+      },
+      {
+        "name": "Лук репчатый",
+        "amount": 40,
+        "unit": "г",
+        "grams": 40,
+        "kcal": 16
+      },
+      {
+        "name": "Томатная паста",
+        "amount": 15,
+        "unit": "г",
+        "grams": 15,
+        "kcal": 12.3
+      },
+      {
+        "name": "Масло растительное",
+        "amount": 10,
+        "unit": "мл",
+        "grams": 9.200000000000001,
+        "kcal": 82.8
+      },
+      {
+        "name": "Соль",
+        "amount": 1,
+        "unit": "г",
+        "grams": 1,
+        "kcal": 0
+      },
+      {
+        "name": "Перец чёрный молотый",
+        "amount": 0.5,
+        "unit": "г",
+        "grams": 0.5,
+        "kcal": 1.26
+      }
+    ]
+  },
+  {
+    "id": "d6784b9d-31f8-465e-b0e9-735b8b5fdd32",
+    "title": "Уха из белой рыбы",
+    "beforeCalories": 255,
+    "calories": 255,
+    "calculated": false,
+    "unroundedKcal": null,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch"
+    ],
+    "parts": []
+  },
+  {
+    "id": "a1c3fba4-1d6e-4e29-852c-ffde2a26ae68",
+    "title": "Фаршированные перцы",
+    "beforeCalories": null,
+    "calories": 720,
+    "calculated": true,
+    "unroundedKcal": 718.5,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch",
+      "dinner"
+    ],
+    "parts": [
+      {
+        "name": "Перец болгарский",
+        "amount": 220,
+        "unit": "г",
+        "grams": 220,
+        "kcal": 57.2
+      },
+      {
+        "name": "Фарш мясной",
+        "amount": 140,
+        "unit": "г",
+        "grams": 140,
+        "kcal": 361.9
+      },
+      {
+        "name": "Рис",
+        "amount": 40,
+        "unit": "г",
+        "grams": 40,
+        "kcal": 146
+      },
+      {
+        "name": "Лук репчатый",
+        "amount": 40,
+        "unit": "г",
+        "grams": 40,
+        "kcal": 16
+      },
+      {
+        "name": "Морковь",
+        "amount": 30,
+        "unit": "г",
+        "grams": 30,
+        "kcal": 12.3
+      },
+      {
+        "name": "Томатная паста",
+        "amount": 20,
+        "unit": "г",
+        "grams": 20,
+        "kcal": 16.4
+      },
+      {
+        "name": "Масло растительное",
+        "amount": 8,
+        "unit": "мл",
+        "grams": 7.36,
+        "kcal": 66.24
+      },
+      {
+        "name": "Сметана",
+        "amount": 20,
+        "unit": "г",
+        "grams": 20,
+        "kcal": 41.2
+      },
+      {
+        "name": "Соль",
+        "amount": 2,
+        "unit": "г",
+        "grams": 2,
+        "kcal": 0
+      },
+      {
+        "name": "Перец чёрный молотый",
+        "amount": 0.5,
+        "unit": "г",
+        "grams": 0.5,
+        "kcal": 1.26
+      }
+    ]
+  },
+  {
+    "id": "315f2fef-d281-4598-a163-86861addaa50",
+    "title": "Чечевичный суп",
+    "beforeCalories": 400,
+    "calories": 400,
+    "calculated": false,
+    "unroundedKcal": null,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch"
+    ],
+    "parts": []
+  },
+  {
+    "id": "838b5abb-31d0-41d0-aa88-94d767b84c3e",
+    "title": "Шакшука",
+    "beforeCalories": null,
+    "calories": 395,
+    "calculated": true,
+    "unroundedKcal": 393.97,
+    "beforeMeals": [
+      "breakfast"
+    ],
+    "mealIds": [
+      "breakfast"
+    ],
+    "parts": [
+      {
+        "name": "Яйцо",
+        "amount": 2,
+        "unit": "шт",
+        "grams": 100,
+        "kcal": 143
+      },
+      {
+        "name": "Помидор",
+        "amount": 180,
+        "unit": "г",
+        "grams": 180,
+        "kcal": 32.4
+      },
+      {
+        "name": "Перец болгарский",
+        "amount": 70,
+        "unit": "г",
+        "grams": 70,
+        "kcal": 18.2
+      },
+      {
+        "name": "Лук репчатый",
+        "amount": 40,
+        "unit": "г",
+        "grams": 40,
+        "kcal": 16
+      },
+      {
+        "name": "Чеснок",
+        "amount": 5,
+        "unit": "г",
+        "grams": 5,
+        "kcal": 7.45
+      },
+      {
+        "name": "Масло растительное",
+        "amount": 8,
+        "unit": "мл",
+        "grams": 7.36,
+        "kcal": 66.24
+      },
+      {
+        "name": "Паприка молотая",
+        "amount": 1,
+        "unit": "г",
+        "grams": 1,
+        "kcal": 2.82
+      },
+      {
+        "name": "Соль",
+        "amount": 1,
+        "unit": "г",
+        "grams": 1,
+        "kcal": 0
+      },
+      {
+        "name": "Перец чёрный молотый",
+        "amount": 0.5,
+        "unit": "г",
+        "grams": 0.5,
+        "kcal": 1.26
+      },
+      {
+        "name": "Петрушка",
+        "amount": 5,
+        "unit": "г",
+        "grams": 5,
+        "kcal": 1.8
+      },
+      {
+        "name": "Хлеб",
+        "amount": 40,
+        "unit": "г",
+        "grams": 40,
+        "kcal": 104.8
+      }
+    ]
+  },
+  {
+    "id": "6444c01b-cfcf-445e-9611-2bec86c1c782",
+    "title": "Щи из свежей капусты",
+    "beforeCalories": null,
+    "calories": 425,
+    "calculated": true,
+    "unroundedKcal": 424.78,
+    "beforeMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "mealIds": [
+      "lunch"
+    ],
+    "parts": [
+      {
+        "name": "Свинина",
+        "amount": 90,
+        "unit": "г",
+        "grams": 90,
+        "kcal": 194.4
+      },
+      {
+        "name": "Капуста белокочанная",
+        "amount": 120,
+        "unit": "г",
+        "grams": 120,
+        "kcal": 30
+      },
+      {
+        "name": "Картофель",
+        "amount": 100,
+        "unit": "г",
+        "grams": 100,
+        "kcal": 77
+      },
+      {
+        "name": "Морковь",
+        "amount": 30,
+        "unit": "г",
+        "grams": 30,
+        "kcal": 12.3
+      },
+      {
+        "name": "Лук репчатый",
+        "amount": 30,
+        "unit": "г",
+        "grams": 30,
+        "kcal": 12
+      },
+      {
+        "name": "Томатная паста",
+        "amount": 10,
+        "unit": "г",
+        "grams": 10,
+        "kcal": 8.2
+      },
+      {
+        "name": "Масло растительное",
+        "amount": 6,
+        "unit": "мл",
+        "grams": 5.5200000000000005,
+        "kcal": 49.68
+      },
+      {
+        "name": "Соль",
+        "amount": 2,
+        "unit": "г",
+        "grams": 2,
+        "kcal": 0
+      },
+      {
+        "name": "Сметана",
+        "amount": 20,
+        "unit": "г",
+        "grams": 20,
+        "kcal": 41.2
+      }
+    ]
+  },
+  {
+    "id": "c1168793-19cf-46a0-b16e-89a2b5ea6b06",
+    "title": "Яичница-глазунья",
+    "beforeCalories": null,
+    "calories": 180,
+    "calculated": true,
+    "unroundedKcal": 180.5,
+    "beforeMeals": [
+      "breakfast"
+    ],
+    "mealIds": [
+      "breakfast"
+    ],
+    "parts": [
+      {
+        "name": "Яйцо",
+        "amount": 2,
+        "unit": "шт",
+        "grams": 100,
+        "kcal": 143
+      },
+      {
+        "name": "Масло сливочное",
+        "amount": 5,
+        "unit": "г",
+        "grams": 5,
+        "kcal": 37.5
+      },
+      {
+        "name": "Соль",
+        "amount": 1,
+        "unit": "г",
+        "grams": 1,
+        "kcal": 0
+      }
+    ]
+  }
+]

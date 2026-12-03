@@ -1,0 +1,455 @@
+{
+  "date": "2026-12-03",
+  "basis": "Energy per 100 g edible raw ingredient, dry grains/pasta; entire recipe is one serving; all oil retained; nearest 5 kcal.",
+  "ingredients": {
+    "Банан": {
+      "kcalPer100g": 89,
+      "fdcId": 173944,
+      "referenceFood": "Bananas, raw",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Вермишель": {
+      "kcalPer100g": 371,
+      "fdcId": 168927,
+      "referenceFood": "Pasta, dry, unenriched",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Ветчина": {
+      "kcalPer100g": 164,
+      "fdcId": 173864,
+      "referenceFood": "Ham, sliced, regular (approximately 11% fat)",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Говядина": {
+      "kcalPer100g": 215,
+      "fdcId": 169483,
+      "referenceFood": "Beef, composite of trimmed retail cuts, separable lean and fat, trimmed to 1/8\" fat, all grades, raw",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Голубика": {
+      "kcalPer100g": 57,
+      "fdcId": 171711,
+      "referenceFood": "Blueberries, raw",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Горох колотый": {
+      "kcalPer100g": 364,
+      "fdcId": 172428,
+      "referenceFood": "Peas, green, split, mature seeds, raw",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Грецкий орех": {
+      "kcalPer100g": 654,
+      "fdcId": 170187,
+      "referenceFood": "Nuts, walnuts, english",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Гречка": {
+      "kcalPer100g": 346,
+      "fdcId": 170685,
+      "referenceFood": "Buckwheat groats, roasted, dry",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Зира": {
+      "kcalPer100g": 375,
+      "fdcId": 170923,
+      "referenceFood": "Spices, cumin seed",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Кабачок": {
+      "kcalPer100g": 17,
+      "fdcId": 169291,
+      "referenceFood": "Squash, summer, zucchini, includes skin, raw",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Капуста белокочанная": {
+      "kcalPer100g": 25,
+      "fdcId": 169975,
+      "referenceFood": "Cabbage, raw",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Картофель": {
+      "kcalPer100g": 77,
+      "fdcId": 170026,
+      "referenceFood": "Potatoes, flesh and skin, raw",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Клубника": {
+      "kcalPer100g": 32,
+      "fdcId": 167762,
+      "referenceFood": "Strawberries, raw",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Крупа манная": {
+      "kcalPer100g": 360,
+      "fdcId": 168933,
+      "referenceFood": "Semolina, unenriched",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Крупа перловая": {
+      "kcalPer100g": 352,
+      "fdcId": 170284,
+      "referenceFood": "Barley, pearled, raw",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Куриное бедро": {
+      "kcalPer100g": 221,
+      "fdcId": 172385,
+      "referenceFood": "Chicken, broilers or fryers, thigh, meat and skin, raw",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1,
+      "edibleFraction": 0.75,
+      "assumption": "220 г бедра с костью: 75% съедобной части с кожей; выход оценочный по инструкции, упоминающей кость."
+    },
+    "Куриное филе": {
+      "kcalPer100g": 120,
+      "fdcId": 171077,
+      "referenceFood": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Лимон": {
+      "kcalPer100g": 29,
+      "fdcId": 167746,
+      "referenceFood": "Lemons, raw, without peel",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Лук репчатый": {
+      "kcalPer100g": 40,
+      "fdcId": 170000,
+      "referenceFood": "Onions, raw",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Макароны": {
+      "kcalPer100g": 371,
+      "fdcId": 168927,
+      "referenceFood": "Pasta, dry, unenriched",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Малина": {
+      "kcalPer100g": 52,
+      "fdcId": 167755,
+      "referenceFood": "Raspberries, raw",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Морковь": {
+      "kcalPer100g": 41,
+      "fdcId": 170393,
+      "referenceFood": "Carrots, raw",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Мука пшеничная": {
+      "kcalPer100g": 364,
+      "fdcId": 169761,
+      "referenceFood": "Wheat flour, white, all-purpose, unenriched",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Мёд": {
+      "kcalPer100g": 304,
+      "fdcId": 169640,
+      "referenceFood": "Honey",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Овсяные хлопья": {
+      "kcalPer100g": 379,
+      "fdcId": 173904,
+      "referenceFood": "Cereals, oats, regular and quick, not fortified, dry",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Огурец солёный": {
+      "kcalPer100g": 11,
+      "fdcId": 169379,
+      "referenceFood": "Pickles, cucumber, sour",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Панировочные сухари": {
+      "kcalPer100g": 395,
+      "fdcId": 174928,
+      "referenceFood": "Bread, crumbs, dry, grated, plain",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Паприка молотая": {
+      "kcalPer100g": 282,
+      "fdcId": 171329,
+      "referenceFood": "Spices, paprika",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Перец болгарский": {
+      "kcalPer100g": 26,
+      "fdcId": 170108,
+      "referenceFood": "Peppers, sweet, red, raw",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Перец чёрный молотый": {
+      "kcalPer100g": 251,
+      "fdcId": 170931,
+      "referenceFood": "Spices, pepper, black",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Петрушка": {
+      "kcalPer100g": 36,
+      "fdcId": 170416,
+      "referenceFood": "Parsley, fresh",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Помидор": {
+      "kcalPer100g": 18,
+      "fdcId": 170457,
+      "referenceFood": "Tomatoes, red, ripe, raw, year round average",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Пшено": {
+      "kcalPer100g": 378,
+      "fdcId": 169702,
+      "referenceFood": "Millet, raw",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Разрыхлитель": {
+      "kcalPer100g": 53,
+      "fdcId": 172803,
+      "referenceFood": "Leavening agents, baking powder, double-acting, sodium aluminum sulfate",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Рис": {
+      "kcalPer100g": 365,
+      "fdcId": 169756,
+      "referenceFood": "Rice, white, long-grain, regular, raw, unenriched",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Салат листовой": {
+      "kcalPer100g": 15,
+      "fdcId": 169249,
+      "referenceFood": "Lettuce, green leaf, raw",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Свинина": {
+      "kcalPer100g": 216,
+      "fdcId": 167888,
+      "referenceFood": "Pork, fresh, composite of trimmed retail cuts (leg, loin, shoulder, and spareribs), separable lean and fat, raw",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Свёкла": {
+      "kcalPer100g": 43,
+      "fdcId": 169145,
+      "referenceFood": "Beets, raw",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Сода пищевая": {
+      "kcalPer100g": 0,
+      "fdcId": 175040,
+      "referenceFood": "Leavening agents, baking soda",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Соль": {
+      "kcalPer100g": 0,
+      "fdcId": 173468,
+      "referenceFood": "Salt, table",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Сосиски": {
+      "kcalPer100g": 269,
+      "fdcId": 172964,
+      "referenceFood": "Frankfurter, pork",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Спагетти": {
+      "kcalPer100g": 371,
+      "fdcId": 168927,
+      "referenceFood": "Pasta, dry, unenriched",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Томатная паста": {
+      "kcalPer100g": 82,
+      "fdcId": 170459,
+      "referenceFood": "Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Томаты протёртые": {
+      "kcalPer100g": 38,
+      "fdcId": 170460,
+      "referenceFood": "Tomato products, canned, puree, without salt added",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Тыква": {
+      "kcalPer100g": 26,
+      "fdcId": 168448,
+      "referenceFood": "Pumpkin, raw",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Фарш говяжий": {
+      "kcalPer100g": 254,
+      "fdcId": 174036,
+      "referenceFood": "Beef, ground, 80% lean meat / 20% fat, raw",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Филе минтая": {
+      "kcalPer100g": 76,
+      "fdcId": 173725,
+      "referenceFood": "Fish, pollock, Alaska, raw",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Чеснок": {
+      "kcalPer100g": 149,
+      "fdcId": 169230,
+      "referenceFood": "Garlic, raw",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Шампиньоны": {
+      "kcalPer100g": 22,
+      "fdcId": 169251,
+      "referenceFood": "Mushrooms, white, raw",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 1
+    },
+    "Яйцо": {
+      "kcalPer100g": 143,
+      "fdcId": 171287,
+      "referenceFood": "Egg, whole, raw, fresh",
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "gramsPerUnit": 50,
+      "assumption": "1 шт = 50 г съедобной части (USDA, large)."
+    },
+    "Молоко": {
+      "kcalPer100g": 60,
+      "source": "https://zpp.rospotrebnadzor.ru/advices/57827",
+      "referenceFood": "Молоко 3,2%",
+      "gramsPerUnit": 1.03,
+      "assumption": "Плотность 1,03 г/мл, жирность 3,2% при отсутствии марки."
+    },
+    "Масло сливочное": {
+      "kcalPer100g": 750,
+      "source": "https://zpp.rospotrebnadzor.ru/advices/57827",
+      "referenceFood": "Масло сливочное 82,5%",
+      "gramsPerUnit": 1
+    },
+    "Сыр": {
+      "kcalPer100g": 343,
+      "source": "https://zpp.rospotrebnadzor.ru/advices/57827",
+      "referenceFood": "Сыр полутвёрдый, Костромской как типовой аналог",
+      "gramsPerUnit": 1
+    },
+    "Масло растительное": {
+      "kcalPer100g": 900,
+      "source": "https://zpp.rospotrebnadzor.ru/advices/57827",
+      "referenceFood": "Масло подсолнечное",
+      "gramsPerUnit": 0.92,
+      "assumption": "Плотность 0,92 г/мл; учтено всё масло из рецепта."
+    },
+    "Сахар": {
+      "kcalPer100g": 400,
+      "source": "https://zpp.rospotrebnadzor.ru/advices/57827",
+      "referenceFood": "Сахар-песок",
+      "gramsPerUnit": 1
+    },
+    "Хлеб": {
+      "kcalPer100g": 262,
+      "source": "https://zpp.rospotrebnadzor.ru/advices/57827",
+      "referenceFood": "Батон пшеничный как типовой аналог",
+      "gramsPerUnit": 1
+    },
+    "Творог": {
+      "kcalPer100g": 121,
+      "source": "https://www.rostagroexport.ru/category/tvorog/",
+      "referenceFood": "Творог 5%",
+      "gramsPerUnit": 1,
+      "assumption": "При отсутствии жирности выбран типовой творог 5%."
+    },
+    "Кефир": {
+      "kcalPer100g": 53,
+      "source": "https://www.kizlyaragrocomplex.ru/component/jshopping/kislomolochnaya-produktsiya-upak?Itemid=0",
+      "referenceFood": "Кефир 2,5%",
+      "gramsPerUnit": 1.03,
+      "assumption": "Жирность 2,5%, плотность 1,03 г/мл."
+    },
+    "Сливки": {
+      "kcalPer100g": 206,
+      "source": "https://www.paniere.ru/upload/%D0%9A%D0%B0%D1%82%D0%B0%D0%BB%D0%BE%D0%B3%20Paniere.pdf",
+      "referenceFood": "Сливки 20%",
+      "gramsPerUnit": 1,
+      "assumption": "Жирность 20%, для оценки 1 мл принят за 1 г."
+    },
+    "Сметана": {
+      "kcalPer100g": 206,
+      "source": "https://lib.ulstu.ru/venec/v9/Falova_2.pdf",
+      "referenceFood": "Сметана 20%",
+      "gramsPerUnit": 1,
+      "assumption": "При отсутствии жирности выбрана сметана 20%."
+    },
+    "Лаваш": {
+      "kcalPer100g": 235,
+      "source": "https://karavay.spb.ru/assortiment/innovaczionnyie-xleba/lavash-pshenichnyij.html",
+      "referenceFood": "Лаваш пшеничный, типовой аналог",
+      "gramsPerUnit": 1
+    },
+    "Грудинка копчёная": {
+      "kcalPer100g": 425,
+      "source": "https://kanevskoy.ru/l/k/kopchenyie-delikatesyi/grudinka-po-derevenski-vareno-kopchenaya",
+      "referenceFood": "Грудинка свиная варёно-копчёная, типовой аналог",
+      "gramsPerUnit": 1
+    },
+    "Фарш мясной": {
+      "kcalPer100g": 258.5,
+      "source": "https://fdc.nal.usda.gov/download-datasets/",
+      "referenceFood": "Смесь 50% свиного фарша USDA 167902 и 50% говяжьего 80/20 USDA 174036",
+      "gramsPerUnit": 1,
+      "fdcIds": [
+        167902,
+        174036
+      ],
+      "assumption": "Состав и жирность неизвестны, оценка смеси 50/50."
+    },
+    "Уксус 9%": {
+      "kcalPer100g": 32,
+      "source": null,
+      "referenceFood": "Оценочный коэффициент для столового уксуса 9%",
+      "gramsPerUnit": 1,
+      "assumption": "Типовая приблизительная калорийность; на рецепт используется 3 мл."
+    }
+  }
+}
