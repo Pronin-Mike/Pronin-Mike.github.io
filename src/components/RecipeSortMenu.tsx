@@ -63,7 +63,7 @@ export default function RecipeSortMenu({
       const below = topEdge + height - rect.bottom - 20;
       const above = rect.top - topEdge - 20;
       const upward = below < 220 && above > below;
-      setPosition({
+      const next: CSSProperties = {
         position: 'fixed',
         width: menuWidth,
         left: Math.max(
@@ -73,16 +73,36 @@ export default function RecipeSortMenu({
         top: upward ? undefined : rect.bottom + 8,
         bottom: upward ? window.innerHeight - rect.top + 8 : undefined,
         maxHeight: Math.max(0, Math.min(380, upward ? above : below))
+      };
+      setPosition((previous) => {
+        const keys: (keyof CSSProperties)[] = [
+          'position',
+          'width',
+          'left',
+          'top',
+          'bottom',
+          'maxHeight',
+          'visibility'
+        ];
+        return keys.every((key) => previous[key] === next[key])
+          ? previous
+          : next;
       });
+    };
+    const onScroll = (event: Event) => {
+      // A listbox scroll must not reposition it or reveal the selected option again.
+      if (event.target instanceof Node && panel.current?.contains(event.target))
+        return;
+      place();
     };
     place();
     window.addEventListener('resize', place);
-    window.addEventListener('scroll', place, true);
+    window.addEventListener('scroll', onScroll, true);
     window.visualViewport?.addEventListener('resize', place);
     window.visualViewport?.addEventListener('scroll', place);
     return () => {
       window.removeEventListener('resize', place);
-      window.removeEventListener('scroll', place, true);
+      window.removeEventListener('scroll', onScroll, true);
       window.visualViewport?.removeEventListener('resize', place);
       window.visualViewport?.removeEventListener('scroll', place);
     };
@@ -206,7 +226,7 @@ export default function RecipeSortMenu({
               role="listbox"
               aria-label="Сортировка рецептов"
               style={position}
-              className="z-[60] overflow-y-auto overscroll-contain rounded-2xl border border-cream-300 bg-white p-1.5 font-sans shadow-lift"
+              className="z-[60] touch-pan-y overflow-y-auto overscroll-contain rounded-2xl border border-cream-300 bg-white p-1.5 font-sans shadow-lift"
             >
               {options.map(([key, label], index) => (
                 <div
@@ -217,7 +237,9 @@ export default function RecipeSortMenu({
                   id={`${id}-${index}`}
                   role="option"
                   aria-selected={value === key}
-                  onPointerDown={(event) => event.preventDefault()}
+                  onPointerDown={(event) => {
+                    if (event.pointerType === 'mouse') event.preventDefault();
+                  }}
                   onClick={() => choose(index)}
                   className={cn(
                     'flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-[10px] px-3 py-2.5 text-sm leading-snug transition-colors hover:bg-terra-50',

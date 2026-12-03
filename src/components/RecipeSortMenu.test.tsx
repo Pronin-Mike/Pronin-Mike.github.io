@@ -173,3 +173,63 @@ it('keeps keyboard navigation visible by scrolling only the listbox', () => {
   fireEvent.keyDown(trigger, { key: 'Home' });
   expect(menu.scrollTop).toBe(0);
 });
+it('preserves manual listbox scrolling instead of snapping back to the selected option', () => {
+  const rect = (top: number, height: number) => ({
+    left: 0,
+    right: 304,
+    top,
+    bottom: top + height,
+    width: 304,
+    height,
+    x: 0,
+    y: top,
+    toJSON: () => ({})
+  });
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+    function (this: HTMLElement) {
+      if (this.getAttribute('role') === 'listbox') return rect(100, 200);
+      if (this.getAttribute('role') === 'option') {
+        const menu = this.parentElement!;
+        return rect(
+          100 + [...menu.children].indexOf(this) * 44 - menu.scrollTop,
+          44
+        );
+      }
+      return rect(40, 44);
+    }
+  );
+  const { trigger } = setup();
+  fireEvent.click(trigger);
+  const menu = screen.getByRole('listbox');
+  Object.defineProperty(menu, 'clientHeight', {
+    configurable: true,
+    value: 200
+  });
+  menu.scrollTop = 180;
+  fireEvent.scroll(menu);
+  expect(menu.scrollTop).toBe(180);
+  menu.scrollTop = 240;
+  fireEvent.scroll(menu);
+  expect(menu.scrollTop).toBe(240);
+  fireEvent(window, new Event('resize'));
+  expect(menu.scrollTop).toBe(240);
+  expect(
+    screen
+      .getByRole('option', { name: 'Рекомендуемые' })
+      .getAttribute('aria-selected')
+  ).toBe('true');
+});
+it('allows native touch scrolling while retaining mouse focus handling', () => {
+  const { trigger } = setup();
+  fireEvent.click(trigger);
+  const option = screen.getByRole('option', { name: 'Рекомендуемые' });
+  for (const pointerType of ['touch', 'mouse']) {
+    const event = new Event('pointerdown', { bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'pointerType', { value: pointerType });
+    fireEvent(option, event);
+    expect(event.defaultPrevented).toBe(pointerType === 'mouse');
+  }
+  expect(screen.getByRole('listbox').classList.contains('touch-pan-y')).toBe(
+    true
+  );
+});
